@@ -1,0 +1,110 @@
+erDiagram
+    %% Every table also has created_at and updated_at (R30). Archiving (archived_at) applies to dimensions, goals and habits.
+    USER {
+        int id PK
+        string email
+        string display_name
+        datetime created_at
+    }
+    IDENTITY_VERSION {
+        int id PK
+        int user_id FK
+        text statement
+        datetime created_at
+    }
+    DIMENSION {
+        int id PK
+        int user_id FK
+        string name
+        int position
+        datetime archived_at
+    }
+    DIMENSION_VERSION {
+        int id PK
+        int dimension_id FK
+        text description
+        bool is_unsure
+        datetime created_at
+    }
+    GOAL {
+        int id PK
+        int dimension_id FK
+        string title
+        text description "optional"
+        string kind "measurable or state"
+        string unit "measurable goals"
+        decimal start_value "optional"
+        decimal target_value "optional"
+        date target_date "optional"
+        text state_text
+        bool is_unsure
+        string status "new, in_progress, achieved, dropped, paused"
+        datetime archived_at
+    }
+    GOAL_STATUS_CHANGE {
+        int id PK
+        int goal_id FK
+        string status
+        datetime changed_at
+    }
+    GOAL_UPDATE {
+        int id PK
+        int goal_id FK
+        date date
+        text note
+        decimal current_value "optional"
+    }
+    HABIT_TEMPLATE {
+        int id PK
+        string name
+        text description
+        string priority "must, good, nice"
+        string frequency "daily or weekly"
+        int target
+        string sample_goal_key
+    }
+    HABIT_EVIDENCE {
+        int id PK
+        int template_id FK
+        string title
+        string url
+        text summary
+        text limitation
+    }
+    HABIT {
+        int id PK
+        int user_id FK
+        int goal_id FK
+        int template_id FK "null for custom"
+        string name
+        text description
+        string priority "must, good, nice"
+        string frequency "daily, weekly, later monthly or yearly"
+        int target "times per period"
+        bool is_active
+        datetime archived_at
+    }
+    HABIT_LOG {
+        int id PK
+        int habit_id FK
+        date logged_on
+        bool done
+    }
+    LOG_ENTRY {
+        int id PK
+        int habit_log_id FK
+        text text
+        datetime created_at
+    }
+    USER ||--o{ IDENTITY_VERSION : writes
+    USER ||--o{ DIMENSION : owns
+    USER ||--o{ HABIT : owns
+    DIMENSION ||--o{ DIMENSION_VERSION : "described by"
+    DIMENSION ||--o{ GOAL : contains
+    GOAL ||--o{ GOAL_STATUS_CHANGE : "status history"
+    GOAL ||--o{ GOAL_UPDATE : "progress notes"
+    GOAL ||--o{ HABIT : "served by"
+    HABIT_TEMPLATE ||--o{ HABIT_EVIDENCE : "backed by"
+    HABIT_TEMPLATE ||--o{ HABIT : "adopted as"
+    HABIT ||--o{ HABIT_LOG : "logged"
+    HABIT_LOG ||--o{ LOG_ENTRY : "notes"
