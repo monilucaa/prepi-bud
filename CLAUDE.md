@@ -21,4 +21,18 @@ A friendly planner for your whole-life routine, from your life vision to goals a
 - Work on a branch, small commits, tests with each feature. Open a PR only when something works.
 
 ## Commands
-(To be filled in once the project is scaffolded: run server, run tests, migrate.)
+Set up once (Python 3.10 or newer):
+```
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+```
+Then, with the virtual environment active:
+- Run the server: `python manage.py runserver` (open http://127.0.0.1:8000)
+- Run all tests: `python manage.py test`
+- Run one app's tests: `python manage.py test core`
+- Check the project: `python manage.py check`
+- After a model change: `python manage.py makemigrations`, then `python manage.py migrate`, and update `docs/data-model.mmd` in the same commit.
+
+Layout: `config/` has the settings and root URLs, `core/` is the first app (home, health, install files), `templates/` holds the shared templates, `static/` holds the CSS, fonts, brand images and HTMX. New features get their own app. Business rules live in plain Python modules, not in views, so a future native app could reuse them.

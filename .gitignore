@@ -2,3 +2,8 @@
 .env.*
 node_modules/
 .DS_Store
+.venv/
+__pycache__/
+*.pyc
+db.sqlite3
+staticfiles/

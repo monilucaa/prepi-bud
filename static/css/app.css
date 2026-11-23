@@ -1,0 +1,33 @@
+/* Design tokens from docs/design/README.md. */
+:root {
+  --ink: #3A1A1A;
+  --ink-secondary: #6B4A4A;
+  --primary: #B20008;
+  --accent: #FF8DBD;
+  --pink: #FFC3E4;
+  --pink-light: #FFF0F7;
+  --border: #EADFE4;
+  --success: #00891F;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Quicksand", system-ui, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--pink) 0%, var(--pink-light) 18%, #FFFFFF 40%);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 72px 24px 40px;
+  text-align: center;
+}
+
+h1 { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.2; }
+p { margin: 0; color: var(--ink-secondary); line-height: 1.5; }
