@@ -1,0 +1,161 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "AddGoal.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Add a goal",
+      "w": 390,
+      "x": 1410,
+      "y": 1200
+    },
+    "Goals.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Goals",
+      "w": 390,
+      "x": 940,
+      "y": 1200
+    },
+    "Habits.dc.html": {
+      "h": 1100,
+      "is_interactive": true,
+      "title": "Habits",
+      "w": 390,
+      "x": 1880,
+      "y": 1200
+    },
+    "Identity.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Identity",
+      "w": 390,
+      "x": 0,
+      "y": 1200
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Welcome 1 - Hello",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Today.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Today's plan",
+      "w": 390,
+      "x": 0,
+      "y": 2871
+    },
+    "Vision.dc.html": {
+      "h": 1300,
+      "is_interactive": true,
+      "title": "Life vision",
+      "w": 390,
+      "x": 470,
+      "y": 1200
+    },
+    "Welcome2.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Welcome 2 - Order",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Welcome3Open.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "Welcome 3 - Learn more open",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "CreateHabit.dc.html": {
+      "h": 1060,
+      "is_interactive": true,
+      "title": "Create a habit",
+      "w": 390,
+      "x": 2350,
+      "y": 1200
+    },
+    "HabitDetails.dc.html": {
+      "h": 1060,
+      "is_interactive": true,
+      "title": "Habit details",
+      "w": 390,
+      "x": 2820,
+      "y": 1200
+    },
+    "MyVision.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "title": "My vision",
+      "w": 390,
+      "x": 470,
+      "y": 2871
+    },
+    "GoalDetails.dc.html": {
+      "h": 1050,
+      "is_interactive": true,
+      "title": "Goal details",
+      "w": 390,
+      "x": 940,
+      "y": 2871
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-16T11:05:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "t1": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "1 Welcome flow",
+      "w": 240,
+      "x": 0,
+      "y": -250
+    },
+    "t2": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "2 Setup: identity, vision, goals, habits",
+      "w": 240,
+      "x": 0,
+      "y": 950
+    },
+    "t3": {
+      "kind": "title1",
+      "maxW": 1800,
+      "text": "3 In the app: Today, My vision, goal details",
+      "w": 240,
+      "x": 1,
+      "y": 2642
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Welcome2.dc.html",
+    "Welcome3Open.dc.html",
+    "Identity.dc.html",
+    "Vision.dc.html",
+    "Goals.dc.html",
+    "AddGoal.dc.html",
+    "Habits.dc.html",
+    "CreateHabit.dc.html",
+    "HabitDetails.dc.html",
+    "Today.dc.html",
+    "MyVision.dc.html",
+    "GoalDetails.dc.html"
+  ],
+  "pages": [],
+  "title": "PrepiBud screens"
+}

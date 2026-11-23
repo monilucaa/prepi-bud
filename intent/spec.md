@@ -1,31 +1,56 @@
 # Spec: PrepiBud MVP
 
-From: `intent/intent.md` (founder). Status: draft. Journey and requirements agreed, design drafted, success measures still to define.
+From: `intent/intent.md` (founder). Status: draft. Requirements and the first screen designs are agreed. The user journey is rewritten around jobs to be done and is awaiting review. Designs for the remaining requirements are still to do. Screens live in the design files, and this spec only holds what they must do.
 Skills applied: `product-management:write-spec`.
 
 ## User journey
 
-*Agreed.*
+*Rewritten around the user's jobs to be done, for review. Each bullet is something the user can do, so each one is a test case. R-numbers point to the requirements that define the detail.*
 
-**First visit**
+**Job 1. Set up: "As a user, I want to set up my account, with my identity and my vision for each area of my life."** *(first visit, no menu)*
 
-1. **Welcome.** One short screen with three messages: a little prep for a healthier future you, identity first then goals then habits, and everything in one place. Below them is an expandable "Learn more" section, and a "Watch a video" slot that stays hidden until the video exists.
-2. **Identity.** You write one or two sentences about who you are, with an example shown.
-3. **Life vision.** The in-app explanation appears, then the seven pre-filled dimensions. You describe your best life in each one you care about, or skip it or mark it "Unsure". The whole vision is dated.
-4. **Goals.** You add your own goals under each dimension. The sample goals are already there (two for physical health, one for mental wellbeing) and can be deactivated as paused or dropped. A new goal starts as "new" and is either measurable or a state.
-5. **Habits.** The app offers the three predefined habits: strength training, mostly whole foods and gratefulness. They are linked to the sample goals, the ones with a must-have recommended priority are preselected, and each shows why it matters and its default frequency. You can adopt, change the frequency between daily and weekly, or skip each one. You can also create your own habits, each linked to a goal. Predefined and custom habits look and behave the same way.
-6. **Today's plan** (the home screen).
-   - A compact identity statement at the top on web.
-   - Daily habits shown by default as cards, each showing the goal it serves, with one-tap check-off.
-   - Weekly habits in a collapsed "This week" section whose header gives a one-line summary, such as "Strength: 1 of 3".
-   - The gratefulness card has an entry field right on the card. You add one reason now and more later in the day, the card shows "1 of 3", and you tap "Done" when you have finished.
-   - A small view of this week's progress, and a clearly labelled "coming soon" strip.
+- See a short welcome with three messages, an expandable "Learn more" that states PrepiBud gives general lifestyle guidance, not medical advice, and no video slot until a video exists (R1, R2).
+- Write an identity statement in one or two sentences, with an example shown (R3).
+- Read what a life vision is, then go through the areas of life. Seven are suggested. Rename or remove any of them, add your own, and describe your best life in the ones you care about. Leave the rest blank (R4, R5).
+- Go back to the previous step at any point, and continue to goals. Finishing setup is recorded, so the welcome is not shown again and the main menu appears (R1, R32).
 
-**Ongoing**
+**Job 2. Goals: "As a user, I want to see, add, edit and remove the goals in my vision."**
 
-7. **Daily.** Open the app, check off the plan, add your gratitude entries, and log past days if you missed them.
-8. **Anytime.** Create, edit and remove (archive) your identity, vision, goals and habits. Log a goal update, change a status, or edit your vision, which creates a new dated version. Nothing is lost.
-9. **Progress.** See habit completion over time and each goal's timeline of updates, with each habit's link back to its goal and your identity always visible.
+- See the three sample goals that already exist, and continue even if you add none (R12).
+- See all goals grouped by area of life, and open one to see its details (R7).
+- Add a goal to an area. It is either measurable (unit, optional starting value, target value and target date) or a state in free text, and it starts as "new" (R7, R8).
+- Edit a goal, or remove it (archived, not deleted) (R7, R29).
+- Change a goal's status to new, in progress, achieved, paused or dropped, and see the dated history of status changes (R9).
+- Log an update on a goal at any time, with a note and, for a measurable goal, an optional current value. Updates and status changes appear together in the goal's history (R10).
+- A paused, dropped or removed goal takes its habits out of Today's plan, and reactivating it brings them back (R13).
+- Filtering goals by status is not in the first version (R11).
+
+**Job 3. Habits: "As a user, I want to see, add, edit and remove the habits linked to my goals."**
+
+- See the habits list: each habit with its linked goal, priority (P0, P1 or P2), frequency and status (R14, R33).
+- Adopt the three predefined habits (strength training, mostly whole foods, gratefulness), which are linked to the sample goals. The must-have ones are preselected (R16 to R19).
+- Tap "?" on a habit to see why it matters, with the evidence and its limits (R17 to R19).
+- Create your own habit with a name, optional description, one linked goal, priority, frequency (daily or weekly) and times per week. Predefined and custom habits look and behave the same (R14, R15, R20).
+- Open a habit to edit any of those details, or remove it (R15).
+- Change a habit's status: pause and resume, mark done and undo, or cancel. Each change is dated and the history stays (R33).
+- Move from a habit to its goal and your identity, and from a goal to its habits (R28).
+
+**Job 4. Daily: "As a user, I want to see my habits for today so I can record my progress."**
+
+- Open Today's plan and see a compact identity statement (collapsed, with a way to edit it), the daily habits as cards that show their goal, and the weekly habits in a collapsed "This week" section with a one-line summary such as "Strength: 1 of 3" (R24, R23).
+- Check a habit off with one tap and undo it with a second tap (R21).
+- On the gratefulness card, add reasons one at a time, see the count (for example "1 of 3"), and tap "Done" when finished, with any number of entries (R22).
+- See a weekly habit's progress build up as you check it off, counted per calendar week starting Monday (R23).
+- Pick an earlier day from the week strip to check off habits or add and change gratitude entries for it. Future days cannot be marked (R21, R22).
+- See this week's progress and a clearly labelled, non-clickable "coming soon" strip (R25).
+- With no habits adopted, see a prompt to adopt or create one (R26).
+
+**Throughout the app**
+
+- After setup, a main menu with Today, My vision, Habits and Progress is on every screen. My vision is where the identity, the areas of life and their goals are viewed and edited. Progress is a placeholder (R32).
+- Every edit to the identity statement or an area's description keeps an earlier dated version that can be viewed, and changes nothing else (R6).
+- Everything is saved, and works at 360 px and at desktop width (R29 to R31).
+- *Not in the MVP:* the progress view over time (R27).
 
 ## Requirements
 
@@ -33,30 +58,30 @@ Skills applied: `product-management:write-spec`.
 
 ### Welcome and safety
 
-- **R1.** First launch shows the welcome screen with the three messages and an expandable "Learn more" section. The video slot is not shown until a video exists.
-- **R2.** The welcome "Learn more" section and each predefined habit's detail view state that PrepiBud gives general lifestyle guidance, not medical advice.
+- **R1.** First launch shows the welcome screen with the three messages and an expandable "Learn more" section. The video slot is not shown until a video exists. The app records when the user completes onboarding. The welcome is not shown again after that, and the main menu (R32) appears from then on.
+- **R2.** The welcome "Learn more" section states that PrepiBud gives general lifestyle guidance, not medical advice.
 
 ### Identity and vision
 
 - **R3.** The user can create and edit one identity statement of free text, with an example shown on the empty state.
 - **R4.** The life vision starts with seven pre-filled dimensions: Physical health and energy, Mental and emotional wellbeing, Relationships and community, Career and finances, Learning and growth, Hobbies, play and joy, and Lifestyle. The user can rename or remove them and add their own.
-- **R5.** Each dimension's description is optional and can be marked "Unsure". The approved explanation of what a life vision is appears before the dimensions and can be reopened from the vision page.
+- **R5.** Each dimension's description is optional, and the user can leave any dimension blank. A description is written in the dimension itself and only changes when the user taps Save. Cancel discards what was typed since the last save. The approved explanation of what a life vision is appears before the dimensions and can be reopened from the vision page.
 - **R6.** Every edit to the identity statement or a dimension's description saves a new dated version. The user can see earlier versions. An edit does not change goals or any other item.
 
 ### Goals
 
 - **R7.** A goal belongs to one dimension. The user can create, view, edit and remove (archive) goals.
-- **R8.** A goal is either measurable or a state (free text), and can be marked "Unsure". A measurable goal has a unit, and optionally a starting value, a target value and a target date. For example, losing weight from 52 to 50 kg has a starting value of 52.
+- **R8.** A goal is either measurable or a state (free text). A measurable goal has a unit, and optionally a starting value, a target value and a target date. For example, losing weight from 52 to 50 kg has a starting value of 52.
 - **R9.** A goal has one status: new, in progress, achieved, dropped or paused. A new goal starts as "new". The user can change the status at any time, and each change is saved with its date.
 - **R10.** The user can add an update to any goal at any time. An update has a date, a note and, for a measurable goal, an optional current value.
-- **R11.** The goals list can be filtered by status. The default view shows ongoing goals (new and in progress), and achieved goals can be viewed separately.
+- **R11.** *(v2, not in the first version.)* The goals list can be filtered by status. The default view shows ongoing goals (new and in progress), and achieved goals can be viewed separately.
 - **R12.** On first setup, three sample goals exist: *Keep or improve strength* and *Nourishing your body* under Physical health and energy, and *Live happily and in line with your identity* under Mental and emotional wellbeing. They can be edited, paused, dropped or removed like any other goal.
 - **R13.** When a goal is paused, dropped or removed, its habits no longer appear in Today's plan. Reactivating the goal brings them back. All history stays.
 
 ### Habits
 
-- **R14.** A habit has a name, an optional description, exactly one linked goal, a priority (must-have, good-to-have or nice-to-have), a frequency (daily or weekly) and a target number of times per period.
-- **R15.** Predefined habits and their evidence are stored as records in the database, not hardcoded in the application. The user can create, view, edit and remove (archive) habits, and can switch any habit off and on again. Predefined and custom habits look and behave identically.
+- **R14.** A habit has a name, an optional description, exactly one linked goal, a priority (must-have, good-to-have or nice-to-have), a frequency (daily or weekly) and a target number of times per period. For a weekly habit the user sets the times per week. The suggested starting targets are 3 for strength training, 5 for mostly whole foods and 3 for gratefulness.
+- **R15.** Predefined habits and their evidence are stored as records in the database, not hardcoded in the application. The user can create, view, edit and remove (archive) habits, and can pause and resume any habit (R33). Predefined and custom habits look and behave identically.
 - **R16.** Each predefined habit comes with a recommended priority, which the user can change. Habits with a must-have recommended priority are highlighted and preselected when the user adopts habits. For a custom habit, the user selects the priority.
 - **R17.** **Strength training:** a predefined habit linked to *Keep or improve strength*, weekly with a target of 3. Its "why it matters" view shows the following, with the limits stated:
   - The [WHO 2020 guidelines](https://www.eurekalert.org/news-releases/515930) recommend muscle-strengthening activity at moderate or greater intensity on 2 or more days a week for adults.
@@ -69,6 +94,7 @@ Skills applied: `product-management:write-spec`.
 - **R19.** **Gratefulness:** a predefined habit in the mental health category, linked to *Live happily and in line with your identity*, daily by default and switchable to weekly. It is a wellbeing practice, not a treatment. Its "why it matters" view shows:
   - [Cregg and Cheavens, Journal of Happiness Studies, 2021](https://ideas.repec.org/a/spr/jhappi/v22y2021i1d10.1007_s10902-020-00236-6.html): a meta-analysis of 27 studies (3,675 participants) finding a small effect on depression and anxiety symptoms, and noting that gratitude should not replace treatment for those conditions.
   - [Lyubomirsky et al., 2005](https://www.apa.org/monitor/oct06/key) (a summary): in one six-week study of undergraduates, writing down things to be grateful for once a week worked better than three times a week. The study ran during an exam period.
+- **R33.** A habit has one status: active, paused, done or cancelled. Adopting a predefined habit or creating a custom one starts it as active. Paused, done and cancelled habits do not appear in Today's plan. Paused means "not now" and can be resumed. Done means the user has finished with the habit, and the user can undo it. Cancelled means the user stopped the habit without finishing it. Each status change is saved with its date, and the history stays. A predefined habit that is not adopted has no record yet. Status is separate from archiving (R29), which removes a habit from view.
 - **R20.** The three predefined habits share the same card and the same detail view: name, linked goal, frequency, "why it matters" and check-off. The only difference is the gratefulness entry field (R22).
 
 ### Check-in
@@ -85,18 +111,22 @@ Skills applied: `product-management:write-spec`.
 - **R24.** Today's plan shows a compact identity statement at the top on web, then the daily habits as cards, each showing its linked goal. Weekly habits sit in a collapsed "This week" section whose header summarises their progress.
 - **R25.** Today's plan has a small view of this week's progress and a clearly labelled "coming soon" strip. No control in it is clickable until the feature exists.
 - **R26.** When the user has no habits adopted, Today's plan shows a prompt to adopt or create a habit.
-- **R27.** The progress view shows each habit's completions over a selectable range, defaulting to the last 4 weeks, and each goal's timeline of status changes and updates in date order.
+- **R27.** *(v2, not in the MVP.)* The progress view shows each habit's completions over a selectable range, defaulting to the last 4 weeks, and each goal's timeline of status changes and updates in date order.
 - **R28.** From any habit the user can reach its goal, the goal's dimension and the identity statement. From any goal the user can reach its habits.
+
+### Navigation
+
+- **R32.** After onboarding, a main menu with Today, My vision, Habits and Progress is available on every screen. My vision shows the life vision. Progress is a placeholder until v2. The menu is not shown during onboarding.
 
 ### Data and platform
 
-- **R29.** All entries persist in the database across restarts. Removing an item archives it: it is hidden by default, can be viewed and restored, and its history is kept.
+- **R29.** All entries persist in the database across restarts. Removing an item archives it: it is hidden and its history is kept. Viewing and restoring removed items is not in the first version.
 - **R30.** Every record stores when it was created and last changed.
 - **R31.** Every journey step is usable at a phone-width browser (360 px) and at desktop width.
 
 ## Design
 
-*Draft for review. Screen layouts wait for the Design System and the screen mock-ups.*
+*Draft for review. Screens and visual design live in the design files (the "PrepiBud screens" board, to be saved into `docs/design/`), not in this spec.*
 
 ### Architecture
 
@@ -115,30 +145,17 @@ Skills applied: `product-management:write-spec`.
 - A habit log is one row per occurrence, so daily and weekly habits use the same structure (R21, R23).
 - Gratitude entries are generic notes on a habit log, not tied to any goal or habit type (R22).
 - Archiving applies to dimensions, goals and habits (R29).
+- Habit status and its history are stored like goal status (R33), and the completion of onboarding is recorded on the user (R1).
 
 **First setup** creates the default user, the seven dimensions, the three sample goals (R12), and the three habit templates with their evidence (R17 to R19). It is a Django data migration, so it runs once when the database is created and is not repeated on server restarts.
 
-### Views
+### Screens
 
-A journey step does not need its own view. Several steps share one.
+The screens, their layout and the journey between them are defined in the design files. This spec only states what they must do (the requirements above). Every journey step is usable at phone width and at desktop width (R31).
 
-| View | Journey steps | Requirements |
-|---|---|---|
-| Welcome (one message per screen) | 1 | R1, R2 |
-| My vision: identity, dimensions and goals on one page. Goal details and updates open in a panel. | 2, 3, 4, 8 | R3 to R13 |
-| Habits: adopt and manage. Habit details ("why it matters") open in a panel. | 5, 8 | R2, R14 to R20 |
-| Today's plan (home), with the habit log reachable from each habit | 6, 7 | R21 to R26, R22 |
-| Progress | 9 | R27, R28 |
+### Brand
 
-### Visual design
-
-- **Mood:** calm, warm and uncluttered, in a pink tone taken from the logo, with a warm brown ink colour and a light pastel background. Light mode only.
-- **Backgrounds and buttons:** a pale pink that fades into white, and pill-shaped buttons with a gradient outline.
-- **Onboarding:** one message per screen, with a text reveal and step dots on the side.
-- **Imagery:** illustration and the mascot, not photos.
-- **Mascot:** a minimalist character, ideally a cute strawberry, inspired by the logo. It appears on the welcome screen and in empty states, and is also the favicon and the app icon. The current logo is a placeholder that should be redrawn as a clean vector.
-- **Today's plan:** super clean and minimal, with only the content that is mandatory (R24 to R26).
-- **Design System:** built before the screens, with colour, type, spacing and radius tokens, and components with variants: buttons, toggles, checkboxes, inputs and cards.
+- **Mood:** calm, warm and uncluttered, in the pink of the logo, in light mode only.
 - **Tagline:** "A little prep for a healthier future you". The welcome message is "Your sweet spot of all things wellbeing". Both are to be revisited with feedback.
 
 ## Success measures
@@ -170,7 +187,7 @@ Each goal shows its own progress. The headline rate is the one number that summa
 - **Per goal, yes or no goals:** achieved counts as 100%. Otherwise only the status is shown, and the goal is not scored. Its effort is shown through the habit consistency of its linked habits.
 - **Which goals are scored:** goals that are new, in progress or achieved, and that have enough data (a quantity goal with a target and a date, or an achieved goal). Behind goals stay in the count, so the rate is not inflated.
 - **Headline rate:** scored goals that are achieved, on track or ahead, divided by all scored goals.
-- **Shown separately, not scored:** paused, dropped and "Unsure" goals, and in-progress goals without a target.
+- **Shown separately, not scored:** paused and dropped goals, and in-progress goals without a target.
 - **Status counts:** how many goals are new, in progress, achieved, paused and dropped, per dimension and overall.
 
 ## How each constraint in the intent is met

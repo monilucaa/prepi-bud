@@ -4,6 +4,7 @@ erDiagram
         int id PK
         string email
         string display_name
+        datetime onboarding_completed_at "null until onboarding is done"
         datetime created_at
     }
     IDENTITY_VERSION {
@@ -23,7 +24,6 @@ erDiagram
         int id PK
         int dimension_id FK
         text description
-        bool is_unsure
         datetime created_at
     }
     GOAL {
@@ -37,7 +37,6 @@ erDiagram
         decimal target_value "optional"
         date target_date "optional"
         text state_text
-        bool is_unsure
         string status "new, in_progress, achieved, dropped, paused"
         datetime archived_at
     }
@@ -81,8 +80,14 @@ erDiagram
         string priority "must, good, nice"
         string frequency "daily, weekly, later monthly or yearly"
         int target "times per period"
-        bool is_active
+        string status "active, paused, done, cancelled"
         datetime archived_at
+    }
+    HABIT_STATUS_CHANGE {
+        int id PK
+        int habit_id FK
+        string status
+        datetime changed_at
     }
     HABIT_LOG {
         int id PK
@@ -106,5 +111,6 @@ erDiagram
     GOAL ||--o{ HABIT : "served by"
     HABIT_TEMPLATE ||--o{ HABIT_EVIDENCE : "backed by"
     HABIT_TEMPLATE ||--o{ HABIT : "adopted as"
+    HABIT ||--o{ HABIT_STATUS_CHANGE : "status history"
     HABIT ||--o{ HABIT_LOG : "logged"
     HABIT_LOG ||--o{ LOG_ENTRY : "notes"
