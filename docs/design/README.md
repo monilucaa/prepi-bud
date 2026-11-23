@@ -20,7 +20,7 @@ Requirement numbers refer to `intent/spec.md`.
 | Habits (`Habits`) | Habit list, adopt, pause, resume, done, "?" evidence | R14 to R20, R28, R33 |
 | Create a habit (`CreateHabit`) | Own habit linked to one goal | R14, R15 |
 | Habit details (`HabitDetails`) | Edit a habit, change status | R15, R28, R33 |
-| Today's plan (`Today`) | Daily habits, weekly section, gratitude, past days, "Done for today" | R21 to R25, R28 |
+| Today's plan (`Today`) | Daily habits, weekly section, gratitude, past days, "Done for today" | R21 to R25, R28, R34 |
 | My vision (`MyVision`) | Identity, areas and their goals, earlier versions | R3 to R7 |
 | Goal details (`GoalDetails`) | Status, history, log an update | R9, R10, R28 |
 
@@ -39,9 +39,10 @@ The main menu (Today, My vision, Habits, Progress) is on every in-app screen and
 
 - Habit priority is stored as must, good or nice and shown as P0, P1 and P2.
 - Habit status is active, paused, done or cancelled (R33). Done can be undone.
-- "Done for today" is one button for the whole day. Each habit, including gratefulness, has its own check.
+- "Done for today" is one button for the whole day and marks the day in the week strip (R34). Each habit, including gratefulness, has its own check.
 - Back returns to the screen the user came from. In the prototype this is remembered in the browser session, with a fixed fallback.
 - On Life vision a description saves with Save and Cancel. There is no "Unsure" or "Skip" anywhere.
+- On Habit details the goal stays a link to the goal and is not changeable there.
 - The identity statement is edited on My vision only. Today links there.
 - Progress is a placeholder in the menu (v2). No goal status filter in the first version (R11).
 
@@ -51,7 +52,5 @@ The main menu (Today, My vision, Habits, Progress) is on every in-app screen and
 - Add, rename and remove areas of life on My vision (R4). Life vision already has it.
 - Edit or remove a single gratitude entry (R22).
 - Cancel for a habit (R33).
-- Changing a habit's goal on Habit details.
-- What "Done for today" does beyond showing the finished state.
 - Add a goal reached from inside the app, and Today's empty prompt (R26).
 - Archive view and restore (R29), which is not in the first version.

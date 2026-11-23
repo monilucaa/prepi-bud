@@ -169,7 +169,7 @@ const todayIdx = 2;
 const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const full = ['Monday 16 November', 'Tuesday 17 November', 'Wednesday 18 November'];
 const put = (key, i, v) => this.setState({ [key]: st[key].map((x, j) => (j === i ? v : x)) });
-const complete = (i) => st.foods[i] && st.gratDone[i];
+const complete = (i) => st.dayDone[i];
 const days = names.map((n, i) => {
 const future = i > todayIdx;
 const on = i === sel;

@@ -42,6 +42,7 @@ Skills applied: `product-management:write-spec`.
 - On the gratefulness card, add reasons one at a time, see the count (for example "1 of 3"), and tap "Done" when finished, with any number of entries (R22).
 - See a weekly habit's progress build up as you check it off, counted per calendar week starting Monday (R23).
 - Pick an earlier day from the week strip to check off habits or add and change gratitude entries for it. Future days cannot be marked (R21, R22).
+- Close the day with "Done for today", which marks that day in the week strip, and reopen it if needed (R34).
 - See this week's progress and a clearly labelled, non-clickable "coming soon" strip (R25).
 - With no habits adopted, see a prompt to adopt or create one (R26).
 
@@ -111,6 +112,7 @@ Skills applied: `product-management:write-spec`.
 - **R24.** Today's plan shows a compact identity statement at the top on web, then the daily habits as cards, each showing its linked goal. Weekly habits sit in a collapsed "This week" section whose header summarises their progress.
 - **R25.** Today's plan has a small view of this week's progress and a clearly labelled "coming soon" strip. No control in it is clickable until the feature exists.
 - **R26.** When the user has no habits adopted, Today's plan shows a prompt to adopt or create a habit.
+- **R34.** Today's plan has one "Done for today" button, separate from the habit check-offs (it does not tick any habit, and ticking every habit does not press it). Pressing it closes that day, and a second press reopens it. A closed day is marked in the week strip. The same button reads "Done for the day" on a past day. Each closing is saved with its date.
 - **R27.** *(v2, not in the MVP.)* The progress view shows each habit's completions over a selectable range, defaulting to the last 4 weeks, and each goal's timeline of status changes and updates in date order.
 - **R28.** From any habit the user can reach its goal, the goal's dimension and the identity statement. From any goal the user can reach its habits.
 
