@@ -1,0 +1,50 @@
+<div class="area{% if mode == 'open' %} is-open{% endif %}" id="area-{{ dimension.pk }}">
+  {% if mode == "closed" or mode == "open" %}
+  <div class="area-head">
+    <button type="button" class="area-toggle" aria-expanded="{% if mode == 'open' %}true{% else %}false{% endif %}"
+            hx-get="{% url 'vision:area' dimension.pk %}{% if mode == 'closed' %}?open=1{% endif %}" hx-target="#area-{{ dimension.pk }}" hx-swap="outerHTML">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="{% if mode == 'open' %}M4 10l4-4 4 4{% else %}M4 6l4 4 4-4{% endif %}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>{{ dimension.name }}</span>
+    </button>
+    {% if mode == "closed" and description %}
+    <svg class="saved-check" width="18" height="18" viewBox="0 0 24 24" fill="none" role="img" aria-label="Saved"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    {% endif %}
+    {% if mode == "open" %}
+    <button type="button" class="icon-btn" aria-label="Edit name" hx-get="{% url 'vision:area-rename' dimension.pk %}" hx-target="#area-{{ dimension.pk }}" hx-swap="outerHTML">
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 14l1-3.5L11.5 2l2.5 2.5L5.5 13 2 14z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" class="icon-btn" aria-label="Remove" hx-get="{% url 'vision:area-remove' dimension.pk %}" hx-target="#area-{{ dimension.pk }}" hx-swap="outerHTML">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    {% endif %}
+  </div>
+  {% if mode == "open" %}
+  <form class="area-body" hx-post="{% url 'vision:area-save' dimension.pk %}" hx-target="#area-{{ dimension.pk }}" hx-swap="outerHTML">
+    <label class="visually-hidden" for="description-{{ dimension.pk }}">In your best life, how does this look?</label>
+    <textarea id="description-{{ dimension.pk }}" name="description" rows="4" class="field" placeholder="In your best life, how does this look?">{{ description }}</textarea>
+    <div class="row-end">
+      <button type="button" class="btn-text btn-sm" hx-get="{% url 'vision:area' dimension.pk %}" hx-target="#area-{{ dimension.pk }}" hx-swap="outerHTML">Cancel</button>
+      <button type="submit" class="btn-primary btn-sm">Save</button>
+    </div>
+  </form>
+  {% endif %}
+  {% elif mode == "rename" %}
+  <form class="area-body" hx-post="{% url 'vision:area-rename' dimension.pk %}" hx-target="#area-{{ dimension.pk }}" hx-swap="outerHTML">
+    <label class="field-label" for="name-{{ dimension.pk }}">Area name</label>
+    <input id="name-{{ dimension.pk }}" name="name" type="text" class="field" value="{{ dimension.name }}" autocomplete="off" autofocus>
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    <div class="row-end">
+      <button type="button" class="btn-text btn-sm" hx-get="{% url 'vision:area' dimension.pk %}?open=1" hx-target="#area-{{ dimension.pk }}" hx-swap="outerHTML">Cancel</button>
+      <button type="submit" class="btn-primary btn-sm">Save</button>
+    </div>
+  </form>
+  {% elif mode == "remove" %}
+  <div class="area-body">
+    <p class="ink">Remove "{{ dimension.name }}" from your life vision? Anything you wrote for it will be lost.</p>
+    <div class="row-end">
+      <button type="button" class="btn-text btn-sm" hx-get="{% url 'vision:area' dimension.pk %}?open=1" hx-target="#area-{{ dimension.pk }}" hx-swap="outerHTML">Keep it</button>
+      <button type="button" class="btn-primary btn-sm" hx-post="{% url 'vision:area-remove' dimension.pk %}" hx-target="#area-{{ dimension.pk }}" hx-swap="outerHTML">Remove</button>
+    </div>
+  </div>
+  {% endif %}
+</div>

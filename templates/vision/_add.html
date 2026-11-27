@@ -1,0 +1,23 @@
+{% if oob %}
+<div id="add-area" class="add-area" hx-swap-oob="true">
+  <button type="button" class="icon-add" aria-label="Add an area of life" hx-get="{% url 'vision:area-new' %}" hx-target="#add-area" hx-swap="outerHTML">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+  </button>
+</div>
+{% elif adding %}
+<form id="add-area" class="area add-form" hx-post="{% url 'vision:area-new' %}" hx-target="#areas" hx-swap="beforeend">
+  <label for="new-area" class="field-label">Name of the new area</label>
+  <input id="new-area" name="name" type="text" class="field" placeholder="For example: Spirituality" autocomplete="off" autofocus>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <div class="row-end">
+    <button type="button" class="btn-text btn-sm" hx-get="{% url 'vision:area-new' %}?cancel=1" hx-target="#add-area" hx-swap="outerHTML">Cancel</button>
+    <button type="submit" class="btn-primary btn-sm">Add</button>
+  </div>
+</form>
+{% else %}
+<div id="add-area" class="add-area">
+  <button type="button" class="icon-add" aria-label="Add an area of life" hx-get="{% url 'vision:area-new' %}" hx-target="#add-area" hx-swap="outerHTML">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+  </button>
+</div>
+{% endif %}

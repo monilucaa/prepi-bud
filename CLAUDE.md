@@ -33,6 +33,7 @@ Then, with the virtual environment active:
 - Run all tests: `python manage.py test`
 - Run one app's tests: `python manage.py test core`
 - Check the project: `python manage.py check`
+- Start setup again from the welcome (deletes all local data): `python manage.py reset_demo --yes`
 - After a model change: `python manage.py makemigrations`, then `python manage.py migrate`, and update `docs/data-model.mmd` in the same commit.
 
-Layout: `config/` has the settings and root URLs, `core/` is the first app (home, health, install files), `templates/` holds the shared templates, `static/` holds the CSS, fonts, brand images and HTMX. New features get their own app. Business rules live in plain Python modules, not in views, so a future native app could reuse them.
+Layout: `config/` has the settings and root URLs, `core/` has the user, home, health and install files, `onboarding/` has the welcome screens and finishing setup, `vision/` has the identity statement and the areas of life, `templates/` holds the shared templates, `static/` holds the CSS, fonts, brand images and HTMX. New features get their own app. Business rules live in plain Python modules, not in views, so a future native app could reuse them.

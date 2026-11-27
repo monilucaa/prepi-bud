@@ -12,8 +12,8 @@ class HealthTests(TestCase):
 
 
 class HomeTests(TestCase):
-    def test_home_renders_with_install_links(self):
-        response = self.client.get(reverse("core:home"))
+    def test_pages_carry_the_install_links(self):
+        response = self.client.get(reverse("onboarding:welcome", args=[1]))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "PrepiBud")
         self.assertContains(response, 'rel="manifest"')

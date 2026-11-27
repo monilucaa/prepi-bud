@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<main class="screen welcome">
+  {% if step > 1 %}{% include "_back.html" with url=back_url %}{% endif %}
+  <div class="dots" aria-hidden="true">
+    {% for active in dots %}<span class="dot{% if active %} is-active{% endif %}"></span>{% endfor %}
+  </div>
+  <div class="welcome-main">
+    <img src="{% static 'brand/prepibud-logo.svg' %}" alt="PrepiBud strawberry mascot" class="mascot{% block mascot_class %}{% endblock %}">
+    {% block welcome_body %}{% endblock %}
+  </div>
+  {% block welcome_action %}{% endblock %}
+</main>
+{% endblock %}

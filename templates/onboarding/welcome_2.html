@@ -1,0 +1,12 @@
+{% extends "onboarding/welcome_base.html" %}
+{% block title %}Getting to know you | PrepiBud{% endblock %}
+{% block welcome_body %}
+<h1>Getting to know you</h1>
+<p>Help me understand your identity, so we can then work on life vision, goals, &amp; habits to achieve this.</p>
+<a class="learn-more" href="{% url 'onboarding:welcome' step=3 %}?open=1">Learn more
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</a>
+{% endblock %}
+{% block welcome_action %}
+<a class="btn-primary" href="{% url 'onboarding:welcome' step=3 %}">Next</a>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Your life vision | PrepiBud{% endblock %}
+{% block content %}
+<main class="screen setup">
+  {% url 'vision:identity' as back %}{% include "_back.html" with url=back %}
+  <div class="dots dots-top" aria-hidden="true"><span class="dot"></span><span class="dot is-active"></span></div>
+  <h1>Your best self, bit by bit</h1>
+  <p>A life vision describes how you would like each part of your life to look like. Imagine everything you want, is possible. Rough is fine, and you can leave any area blank.</p>
+  <div id="areas" class="areas">
+    {% for card in cards %}{% include "vision/_area.html" with dimension=card.dimension description=card.description mode="closed" %}{% endfor %}
+  </div>
+  {% include "vision/_add.html" with adding=False %}
+  <div class="spacer"></div>
+  <form method="post" action="{% url 'onboarding:finish' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn-primary">Continue</button>
+  </form>
+</main>
+{% endblock %}
