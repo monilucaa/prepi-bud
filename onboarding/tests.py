@@ -25,6 +25,12 @@ class WelcomeTests(TestCase):
         response = self.client.get(reverse("onboarding:welcome", args=[3]), {"open": "1"})
         self.assertContains(response, "learn-more-box\" open")
 
+    def test_learn_more_on_step_two_opens_in_place(self):
+        response = self.client.get(reverse("onboarding:welcome", args=[2]))
+        self.assertContains(response, "<details")
+        self.assertContains(response, "PrepiBud starts with who you are")
+        self.assertNotContains(response, "open=1")
+
     def test_no_video_slot(self):  # R1
         response = self.client.get(reverse("onboarding:welcome", args=[1]))
         self.assertNotContains(response, "Watch a video")

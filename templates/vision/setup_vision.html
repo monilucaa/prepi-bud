@@ -5,7 +5,7 @@
   {% url 'vision:identity' as back %}{% include "_back.html" with url=back %}
   <div class="dots dots-top" aria-hidden="true"><span class="dot"></span><span class="dot is-active"></span></div>
   <h1>Your best self, bit by bit</h1>
-  <p>A life vision describes how you would like each part of your life to look like. Imagine everything you want, is possible. Rough is fine, and you can leave any area blank.</p>
+  <p>Define a vision to describe how you would like each part of your life to look like. Imagine everything you want, is possible, even if rough.</p>
   <div id="areas" class="areas">
     {% for card in cards %}{% include "vision/_area.html" with dimension=card.dimension description=card.description mode="closed" %}{% endfor %}
   </div>
@@ -13,7 +13,10 @@
   <div class="spacer"></div>
   <form method="post" action="{% url 'onboarding:finish' %}">
     {% csrf_token %}
-    <button type="submit" class="btn-primary">Continue</button>
+    <div class="actions">
+      <button type="submit" class="btn-primary">Continue</button>
+      <button type="submit" class="btn-text skip">Skip for now</button>
+    </div>
   </form>
 </main>
 {% endblock %}

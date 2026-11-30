@@ -97,6 +97,17 @@ class SetupPagesTests(TestCase):
             self.assertContains(response, name)
         self.assertNotContains(response, "<textarea")
 
+    def test_vision_step_can_be_skipped(self):
+        response = self.client.get(reverse("vision:setup-vision"))
+        self.assertContains(response, "Skip for now")
+        self.assertContains(response, "even if rough")
+        # Skipping goes the same way as Continue: nothing has to be written.
+        self.client.post(reverse("onboarding:finish"))
+        self.assertEqual(services.current_description(self.user_area()), "")
+
+    def user_area(self):
+        return get_default_user().dimensions.first()
+
 
 class AreaInteractionTests(TestCase):
     def setUp(self):

@@ -11,7 +11,7 @@ Skills applied: `product-management:write-spec`.
 
 - See a short welcome with three messages, an expandable "Learn more" that states PrepiBud gives general lifestyle guidance, not medical advice, and no video slot until a video exists (R1, R2).
 - Write an identity statement in one or two sentences, with an example shown (R3).
-- Read what a life vision is, then go through the areas of life. Seven are suggested. Rename or remove any of them, add your own, and describe your best life in the ones you care about. Leave the rest blank (R4, R5).
+- Read what a life vision is, then go through the areas of life. Seven are suggested. Rename or remove any of them, add your own, and describe your best life in the ones you care about. Leave the rest blank, or skip the whole step for now (R4, R5).
 - Go back to the previous step at any point, and continue to goals. Finishing setup is recorded, so the welcome is not shown again and the main menu appears (R1, R32).
 
 **Job 2. Goals: "As a user, I want to see, add, edit and remove the goals in my vision."**
@@ -66,7 +66,7 @@ Skills applied: `product-management:write-spec`.
 
 - **R3.** The user can create and edit one identity statement of free text, with an example shown on the empty state.
 - **R4.** The life vision starts with seven pre-filled dimensions: Physical health and energy, Mental and emotional wellbeing, Relationships and community, Career and finances, Learning and growth, Hobbies, play and joy, and Lifestyle. The user can rename or remove them and add their own.
-- **R5.** Each dimension's description is optional, and the user can leave any dimension blank. A description is written in the dimension itself and only changes when the user taps Save. Cancel discards what was typed since the last save. The approved explanation of what a life vision is appears before the dimensions and can be reopened from the vision page.
+- **R5.** Each dimension's description is optional, and the user can leave any dimension blank. A description is written in the dimension itself and only changes when the user taps Save. Cancel discards what was typed since the last save. The approved explanation of what a life vision is appears before the dimensions and can be reopened from the vision page. The whole vision step can be skipped during setup and filled in later.
 - **R6.** Every edit to the identity statement or a dimension's description saves a new dated version. The user can see earlier versions. An edit does not change goals or any other item.
 
 ### Goals
