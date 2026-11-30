@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Your goals | PrepiBud{% endblock %}
+{% block content %}
+<main class="screen{% if setting_up %} setup{% endif %}">
+  {% include "_back.html" with url=back_url %}
+  {% if setting_up %}<div class="dots dots-top" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot is-active"></span><span class="dot"></span></div>{% endif %}
+  <h1>What do you want to work towards?</h1>
+  <p>We added three goals to start you off. Change them, pause them or add your own.</p>
+  <div class="goal-groups">
+    {% for group in groups %}
+    <section class="goal-group">
+      <h2 class="group-title">{{ group.dimension.name }}</h2>
+      {% for goal in group.goals %}
+      <a class="goal-row" href="{% url 'goals:detail' goal.pk %}">
+        <span class="goal-name">{{ goal.title }}</span>
+        <span class="badge">{{ goal.get_status_display }}</span>
+      </a>
+      {% endfor %}
+    </section>
+    {% empty %}
+    <p class="ink">No goals yet. Add your first one with the plus button.</p>
+    {% endfor %}
+    <div class="add-area">
+      <a class="icon-add" href="{% url 'goals:new' %}" aria-label="Add a goal">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </a>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  {% if setting_up %}
+  <form method="post" action="{% url 'onboarding:finish' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn-primary btn-block">Continue</button>
+  </form>
+  {% endif %}
+</main>
+{% endblock %}

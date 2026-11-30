@@ -4,7 +4,7 @@
 {% block content %}
 <main class="screen setup">
   {% url 'onboarding:welcome' step=3 as back %}{% include "_back.html" with url=back %}
-  <div class="dots dots-top" aria-hidden="true"><span class="dot is-active"></span><span class="dot"></span></div>
+  <div class="dots dots-top" aria-hidden="true"><span class="dot is-active"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
   <img src="{% static 'brand/prepibud-logo.svg' %}" alt="PrepiBud strawberry mascot" class="mascot mascot-tiny">
   <h1>About you</h1>
   <p>Take some time to write one or two sentences about what defines you as a person: who you are, or who you are becoming. Everything else in PrepiBud grows from this.</p>

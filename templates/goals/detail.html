@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ goal.title }} | PrepiBud{% endblock %}
+{% block content %}
+<main class="screen">
+  {% url 'goals:list' as back %}{% include "_back.html" with url=back %}
+  <div class="detail-head">
+    <div>
+      <h1>{{ goal.title }}</h1>
+      <p class="muted">{{ goal.dimension.name }}</p>
+    </div>
+    <div class="head-icons">
+      <a class="icon-btn" href="{% url 'goals:edit' goal.pk %}" aria-label="Edit goal">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a class="icon-btn" href="{% url 'goals:detail' goal.pk %}?remove=1" aria-label="Remove goal">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 11v5M14 11v5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+  {% if removing %}
+  <div class="confirm" role="alertdialog" aria-label="Remove goal">
+    <p class="ink">Remove this goal? Its habits leave Today's plan. Your history is kept.</p>
+    <form method="post" action="{% url 'goals:remove' goal.pk %}" class="row-end">
+      {% csrf_token %}
+      <a class="btn-text btn-sm" href="{% url 'goals:detail' goal.pk %}">Cancel</a>
+      <button type="submit" class="btn-primary btn-sm">Remove</button>
+    </form>
+  </div>
+  {% endif %}
+  <div class="detail-block">
+    <span class="field-label">Status</span>
+    <span class="badge">{{ goal.get_status_display }}</span>
+  </div>
+  {% if goal.description %}
+  <div class="detail-block"><span class="field-label">About this goal</span><p class="ink">{{ goal.description }}</p></div>
+  {% endif %}
+  <div class="detail-block">
+    <span class="field-label">How you will know</span>
+    <p class="ink">{{ goal.target_summary }}</p>
+  </div>
+</main>
+{% endblock %}

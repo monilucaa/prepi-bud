@@ -22,7 +22,8 @@ Requirement numbers refer to `intent/spec.md`.
 | Habit details (`HabitDetails`) | Edit a habit, change status | R15, R28, R33 |
 | Today's plan (`Today`) | Daily habits, weekly section, gratitude, past days, "Done for today" | R21 to R25, R28, R34 |
 | My vision (`MyVision`) | Identity, areas and their goals, earlier versions | R3 to R7 |
-| Goal details (`GoalDetails`) | Status, history, log an update | R9, R10, R28 |
+| Goal details (`GoalDetails`) | Status, history, log an update, pencil to edit, trash to remove (asks first) | R7, R9, R10, R28 |
+| Edit goal (`EditGoal`) | Same form as Add a goal, filled in, with Save and Cancel | R7, R8 |
 
 The main menu (Today, My vision, Habits, Progress) is on every in-app screen and absent during setup (R32).
 
@@ -48,7 +49,7 @@ The main menu (Today, My vision, Habits, Progress) is on every in-app screen and
 
 ## Not designed yet
 
-- Edit and remove for goals and habits as actions on their screens (R7, R15).
+- Edit and remove for habits as actions on their screens (R15). Goals are done (`EditGoal`, `GoalDetails`).
 - Add, rename and remove areas of life on My vision (R4). Life vision already has it.
 - Edit or remove a single gratitude entry (R22).
 - Cancel for a habit (R33).

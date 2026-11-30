@@ -19,10 +19,25 @@ button,textarea{font-family:inherit}
 <a href="MyVision.dc.html" data-back="true" style="display: flex; align-items: center; gap: 4px; min-height: 44px; font-size: 14px; font-weight: 700; color: #6B4A4A">
 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 4l-4 4 4 4" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 Back</a>
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
 <div style="display: flex; flex-direction: column; gap: 4px">
 <h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; color: #3A1A1A">Keep or improve strength</h1>
 <span style="font-size: 14px; font-weight: 500; color: #6B4A4A">Physical health and energy</span>
 </div>
+<div style="flex: none; display: flex; gap: 0">
+<a href="EditGoal.dc.html" aria-label="Edit goal" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+<button type="button" onClick="{{askRemove}}" aria-label="Remove goal" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; background: transparent; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 11v5M14 11v5" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+</div>
+</div>
+<sc-if value="{{removing}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 16px; background: #FFF0F7; border: 2px solid #FF8DBD">
+<span style="font-size: 14px; font-weight: 600; line-height: 1.5; color: #3A1A1A">Remove this goal? Its habits leave Today's plan. Your history is kept.</span>
+<div style="display: flex; gap: 12px">
+<button type="button" onClick="{{cancelRemove}}" style="flex: 1; min-height: 44px; border-radius: 22px; border: 2px solid #EADFE4; background: #FFFFFF; color: #3A1A1A; font-size: 14px; font-weight: 700; cursor: pointer">Cancel</button>
+<a href="Goals.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 22px; background: #B20008; color: #FFFFFF; font-size: 14px; font-weight: 700">Remove</a>
+</div>
+</div>
+</sc-if>
 <div style="display: flex; flex-direction: column; gap: 8px">
 <span style="font-size: 14px; font-weight: 600; color: #3A1A1A">Status</span>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
@@ -94,6 +109,7 @@ constructor(props) {
 super(props);
 this.state = {
 status: 'new',
+removing: false,
 note: '',
 history: [
 { date: '17 Nov', text: 'Did my first session at the gym.', kind: 'update' },
@@ -124,6 +140,9 @@ weight: h.kind === 'status' ? '600' : '500',
 color: h.kind === 'status' ? '#6B4A4A' : '#3A1A1A'
 }));
 return {
+removing: this.state.removing,
+askRemove: () => this.setState({ removing: true }),
+cancelRemove: () => this.setState({ removing: false }),
 statuses,
 note: this.state.note,
 onNote: (e) => this.setState({ note: e.target.value }),
