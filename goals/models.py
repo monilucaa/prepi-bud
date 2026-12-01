@@ -68,3 +68,25 @@ class Goal(TimeStamped):
         if self.target_date:
             text += f" by {self.target_date.day} {self.target_date:%B %Y}"
         return text
+
+
+class GoalStatusChange(TimeStamped):
+    """A dated record of a goal getting a status. The newest one matches the goal's status (R9)."""
+
+    goal = models.ForeignKey(Goal, on_delete=models.CASCADE, related_name="status_changes")
+    status = models.CharField(max_length=12, choices=Goal.STATUS_CHOICES)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+
+class GoalUpdate(TimeStamped):
+    """A note about progress on a goal, with an optional current value for measurable goals (R10)."""
+
+    goal = models.ForeignKey(Goal, on_delete=models.CASCADE, related_name="updates")
+    date = models.DateField()
+    note = models.TextField()
+    current_value = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+
+    class Meta:
+        ordering = ["-date", "-id"]

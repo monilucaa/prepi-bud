@@ -3,6 +3,7 @@ from django import forms
 from vision.services import active_dimensions
 
 from .models import Goal
+from .services import create_goal
 
 
 class GoalForm(forms.ModelForm):
@@ -37,3 +38,10 @@ class GoalForm(forms.ModelForm):
             data["unit"] = ""
             data["start_value"] = data["target_value"] = data["target_date"] = None
         return data
+
+    def save(self, commit=True):
+        """A new goal also records its first status change (R9)."""
+        if self.instance.pk or not commit:
+            return super().save(commit=commit)
+        fields = {name: self.cleaned_data[name] for name in self._meta.fields}
+        return create_goal(**fields)

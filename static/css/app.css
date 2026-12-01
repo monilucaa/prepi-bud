@@ -274,3 +274,23 @@ select.field { height: 48px; padding: 0 16px; }
 .three-cols .field { padding: 12px; }
 .kind-form:has(#kind-state:checked) .panel-number { display: none; }
 .kind-form:not(:has(#kind-state:checked)) .panel-state { display: none; }
+
+/* ---- Goal details: status, updates, history ---- */
+.status-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.status-select { width: auto; min-width: 160px; height: 44px; padding: 0 12px; border-radius: 22px; font-size: 14px; font-weight: 700; }
+.update-form { display: flex; flex-direction: column; gap: 8px; }
+.update-actions { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.value-field { width: 120px; height: 44px; padding: 0 12px; border-radius: 22px; font-size: 14px; }
+.btn-tall { min-height: 44px; padding: 0 24px; border-radius: 22px; font-size: 14px; }
+.history { align-items: stretch; gap: 8px; }
+.history-item { padding: 10px 12px; border-radius: 12px; background: #FFFFFF; border: 2px solid var(--border); }
+.history-item summary { display: flex; align-items: flex-start; gap: 12px; list-style: none; cursor: pointer; }
+.history-item summary::-webkit-details-marker { display: none; }
+.h-row { display: flex; align-items: flex-start; gap: 12px; }
+.h-date { flex: none; min-width: 48px; font-size: 12px; font-weight: 700; line-height: 1.8; color: var(--ink-secondary); }
+.h-text { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
+.h-text.is-status { font-weight: 600; color: var(--ink-secondary); }
+.h-text.clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.history-item[open] .h-text.clamp { display: block; -webkit-line-clamp: unset; }
+.h-chevron { flex: none; margin-top: 3px; color: var(--ink-secondary); }
+.history-item[open] .h-chevron { transform: rotate(180deg); }

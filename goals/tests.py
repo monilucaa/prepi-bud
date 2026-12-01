@@ -203,3 +203,95 @@ class TargetSummaryTests(GoalTestCase):
         g.start_value = 52.5
         self.assertEqual(g.target_summary, "From 52.5 kg to 50 kg")
         self.assertEqual(Goal(kind=Goal.STATE, state_text="Calm").target_summary, "Calm")
+
+
+class StatusAndUpdateTests(GoalTestCase):
+    def test_new_goal_starts_new_with_a_status_record(self):  # R9
+        self.client.post(reverse("goals:new"), {"dimension": self.area.pk, "title": "G", "kind": "state", "state_text": "x"})
+        goal = Goal.objects.get(title="G")
+        self.assertEqual([c.status for c in goal.status_changes.all()], ["new"])
+
+    def test_sample_goals_have_a_status_record(self):  # R9, R12
+        self.client.get(reverse("goals:list"))
+        self.assertEqual(Goal.objects.first().status_changes.count(), 1)
+
+    def test_status_is_a_dropdown_with_the_current_one_selected(self):
+        goal = self.make_goal()
+        response = self.client.get(reverse("goals:detail", args=[goal.pk]))
+        self.assertContains(response, "<select")
+        self.assertContains(response, '<option value="new" selected>New</option>')
+        for label in ["In progress", "Achieved", "Paused", "Dropped"]:
+            self.assertContains(response, label)
+
+    def test_changing_status_is_saved_and_dated(self):  # R9
+        goal = self.make_goal()
+        self.client.post(reverse("goals:status", args=[goal.pk]), {"status": "paused"})
+        goal.refresh_from_db()
+        self.assertEqual(goal.status, "paused")
+        self.assertEqual(goal.status_changes.count(), 1)
+        self.assertEqual(goal.status_changes.first().status, "paused")
+        self.assertContains(self.client.get(reverse("goals:detail", args=[goal.pk])), "Status set to Paused")
+
+    def test_same_status_adds_no_history(self):  # R9
+        goal = self.make_goal()
+        self.client.post(reverse("goals:status", args=[goal.pk]), {"status": "new"})
+        self.assertEqual(goal.status_changes.count(), 0)
+
+    def test_unknown_status_is_refused(self):
+        goal = self.make_goal()
+        response = self.client.post(reverse("goals:status", args=[goal.pk]), {"status": "flying"})
+        self.assertEqual(response.status_code, 400)
+        goal.refresh_from_db()
+        self.assertEqual(goal.status, "new")
+
+    def test_log_an_update(self):  # R10
+        goal = self.make_goal()
+        response = self.client.post(reverse("goals:update", args=[goal.pk]), {"note": "First walk"})
+        self.assertRedirects(response, reverse("goals:detail", args=[goal.pk]))
+        update = goal.updates.get()
+        self.assertEqual(update.note, "First walk")
+        self.assertIsNone(update.current_value)
+        self.assertContains(self.client.get(reverse("goals:detail", args=[goal.pk])), "First walk")
+
+    def test_update_with_a_current_value_on_a_measurable_goal(self):  # R10
+        goal = self.make_goal(kind=Goal.MEASURABLE, unit="kg")
+        self.client.post(reverse("goals:update", args=[goal.pk]), {"note": "Weighed in", "current_value": "51,5"})
+        self.assertEqual(str(goal.updates.get().current_value), "51.50")
+        self.assertContains(self.client.get(reverse("goals:detail", args=[goal.pk])), "Weighed in (now 51.5 kg)")
+
+    def test_state_goals_ignore_a_current_value(self):  # R10
+        goal = self.make_goal()
+        self.client.post(reverse("goals:update", args=[goal.pk]), {"note": "ok", "current_value": "5"})
+        self.assertIsNone(goal.updates.get().current_value)
+        self.assertNotContains(self.client.get(reverse("goals:detail", args=[goal.pk])), 'name="current_value"')
+
+    def test_empty_update_is_refused_and_keeps_the_typing(self):  # R10
+        goal = self.make_goal(kind=Goal.MEASURABLE, unit="kg")
+        response = self.client.post(reverse("goals:update", args=[goal.pk]), {"note": "  ", "current_value": "5"})
+        self.assertContains(response, "Please write what happened.")
+        self.assertContains(response, 'value="5"')
+        self.assertEqual(goal.updates.count(), 0)
+
+    def test_bad_current_value_is_explained(self):
+        goal = self.make_goal(kind=Goal.MEASURABLE, unit="kg")
+        response = self.client.post(reverse("goals:update", args=[goal.pk]), {"note": "x", "current_value": "heavy"})
+        self.assertContains(response, "must be a number")
+        self.assertEqual(goal.updates.count(), 0)
+
+    def test_updates_and_status_changes_share_one_history_newest_first(self):  # R10
+        goal = self.make_goal()
+        services.set_status(goal, "in_progress")
+        services.add_update(goal, "Went well")
+        texts = [i["text"] for i in services.history(goal)]
+        self.assertEqual(texts, ["Went well", "Status set to In progress"])
+
+    def test_long_entries_can_be_expanded(self):
+        goal = self.make_goal()
+        services.add_update(goal, "word " * 30)
+        response = self.client.get(reverse("goals:detail", args=[goal.pk]))
+        self.assertContains(response, '<details class="history-item">')
+
+    def test_short_entries_are_plain(self):
+        goal = self.make_goal()
+        services.add_update(goal, "Short one")
+        self.assertNotContains(self.client.get(reverse("goals:detail", args=[goal.pk])), "<details")
