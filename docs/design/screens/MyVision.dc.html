@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My vision</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{text-decoration:none}
+button,textarea{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: linear-gradient(180deg, #FFC3E4 0%, #FFF0F7 18%, #FFFFFF 40%); font-family: 'Quicksand', system-ui, sans-serif; color: #3A1A1A">
+<div style="position: absolute; top: 0; left: 0; right: 0; bottom: 88px; overflow-y: auto; box-sizing: border-box; padding: 64px 24px 24px; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0 0 4px; font-size: 28px; font-weight: 700; line-height: 1.2; color: #3A1A1A">My vision</h1>
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 20px; background: #FFFFFF; border: 2px solid #EADFE4">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #6B4A4A">MY IDENTITY</span>
+<sc-if value="{{idNotEditing}}" hint-placeholder-val="{{true}}">
+<button type="button" onClick="{{idEdit}}" aria-label="Edit" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; border: 0; background: transparent; cursor: pointer"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 14l1-3.5L11.5 2l2.5 2.5L5.5 13 2 14z" stroke="#B20008" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+</sc-if>
+</div>
+<sc-if value="{{idNotEditing}}" hint-placeholder-val="{{true}}">
+<p style="margin: 0 0 8px; font-size: 14px; font-weight: 500; line-height: 1.5; color: #3A1A1A">{{idText}}</p>
+</sc-if>
+<sc-if value="{{idEditing}}" hint-placeholder-val="{{false}}">
+<label for="idstatement" style="position: absolute; width: 1px; height: 1px; overflow: hidden">Identity statement</label>
+<textarea id="idstatement" rows="3" value="{{idDraft}}" onInput="{{idOnDraft}}" style="box-sizing: border-box; width: 100%; padding: 12px; border-radius: 12px; border: 2px solid #FF8DBD; background: #FFFFFF; font-size: 16px; font-weight: 500; line-height: 1.5; color: #3A1A1A; resize: none"></textarea>
+<div style="display: flex; align-items: center; gap: 8px">
+<button type="button" onClick="{{idSave}}" style="min-height: 44px; padding: 0 24px; border: 0; border-radius: 22px; background: #B20008; color: #FFFFFF; font-size: 14px; font-weight: 700; cursor: pointer">Save</button>
+<button type="button" onClick="{{idCancel}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #6B4A4A; font-size: 14px; font-weight: 700; cursor: pointer">Cancel</button>
+</div>
+</sc-if>
+<button type="button" onClick="{{idToggleV}}" aria-expanded="{{idVExpanded}}" style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: transparent; font-size: 13px; font-weight: 600; color: #6B4A4A; text-align: left; cursor: pointer">Earlier versions
+<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="{{idChevron}}" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</button>
+<sc-if value="{{idVOpen}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: #FFF0F7">
+<sc-for list="{{idVersions}}" as="v" hint-placeholder-count="1">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; font-weight: 700; color: #6B4A4A">{{v.date}}</span>
+<span style="font-size: 13px; font-weight: 500; line-height: 1.45; color: #3A1A1A">{{v.text}}</span>
+</div>
+</sc-for>
+<sc-if value="{{idNoVersions}}" hint-placeholder-val="{{false}}">
+<span style="font-size: 13px; font-weight: 500; color: #6B4A4A">No earlier versions yet.</span>
+</sc-if>
+</div>
+</sc-if>
+</div>
+<sc-for list="{{dims}}" as="d" hint-placeholder-count="7">
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 4px 16px; border-radius: 20px; background: #FFFFFF; border: 2px solid {{d.border}}">
+<button type="button" onClick="{{d.toggle}}" aria-expanded="{{d.expanded}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; color: #3A1A1A">
+<span style="font-size: 16px; font-weight: 700">{{d.name}}</span>
+<span style="display: flex; align-items: center; gap: 8px; flex: none; font-size: 13px; font-weight: 600; color: #6B4A4A">{{d.summary}}
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="{{d.chevron}}" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</span>
+</button>
+<sc-if value="{{d.open}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 4px; padding-bottom: 8px">
+<sc-if value="{{d.notEditing}}" hint-placeholder-val="{{true}}">
+<button type="button" onClick="{{d.edit}}" aria-label="{{d.editLabel}}" style="display: block; width: 100%; min-height: 44px; padding: 0; border: 0; background: transparent; font-size: 14px; font-weight: 400; line-height: 1.5; text-align: left; color: {{d.textColor}}; cursor: pointer">{{d.text}}</button>
+</sc-if>
+<sc-if value="{{d.editing}}" hint-placeholder-val="{{false}}">
+<label for="{{d.descId}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden">Description</label>
+<textarea id="{{d.descId}}" rows="3" placeholder="In your best life, how does this look?" value="{{d.draft}}" onInput="{{d.onDraft}}" style="box-sizing: border-box; width: 100%; padding: 12px; border-radius: 12px; border: 2px solid #FF8DBD; background: #FFFFFF; font-size: 16px; font-weight: 500; line-height: 1.5; color: #3A1A1A; resize: none"></textarea>
+<div style="display: flex; align-items: center; gap: 8px">
+<button type="button" onClick="{{d.save}}" style="min-height: 44px; padding: 0 24px; border: 0; border-radius: 22px; background: #B20008; color: #FFFFFF; font-size: 14px; font-weight: 700; cursor: pointer">Save</button>
+<button type="button" onClick="{{d.cancel}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #6B4A4A; font-size: 14px; font-weight: 700; cursor: pointer">Cancel</button>
+</div>
+<button type="button" onClick="{{d.toggleV}}" aria-expanded="{{d.vExpanded}}" style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: transparent; font-size: 13px; font-weight: 600; color: #6B4A4A; text-align: left; cursor: pointer">Earlier versions
+<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="{{d.vChevron}}" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</button>
+<sc-if value="{{d.vOpen}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: #FFF0F7">
+<sc-for list="{{d.versions}}" as="v" hint-placeholder-count="1">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; font-weight: 700; color: #6B4A4A">{{v.date}}</span>
+<span style="font-size: 13px; font-weight: 500; line-height: 1.45; color: #3A1A1A">{{v.text}}</span>
+</div>
+</sc-for>
+<sc-if value="{{d.noVersions}}" hint-placeholder-val="{{false}}">
+<span style="font-size: 13px; font-weight: 500; color: #6B4A4A">No earlier versions yet.</span>
+</sc-if>
+</div>
+</sc-if>
+</sc-if>
+<sc-for list="{{d.goals}}" as="g" hint-placeholder-count="1">
+<a href="GoalDetails.dc.html" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 12px; border-radius: 12px; background: #FFF0F7">
+<span style="font-size: 14px; font-weight: 700; color: #3A1A1A">{{g.name}}</span>
+<span style="padding: 2px 10px; border-radius: 12px; background: {{g.bg}}; font-size: 12px; font-weight: 700; color: {{g.fg}}; white-space: nowrap">{{g.label}}</span>
+</a>
+</sc-for>
+<a href="AddGoal.dc.html" aria-label="Add a goal" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; border: 2px solid #FF8DBD; background: #FFFFFF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="#B20008" stroke-width="2.4" stroke-linecap="round"/></svg></a>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+<nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: 88px; box-sizing: border-box; padding: 8px 16px 24px; display: flex; justify-content: space-around; background: #FFFFFF; border-top: 2px solid #EADFE4">
+<a href="Today.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 64px; min-height: 44px; font-size: 12px; font-weight: 700; color: #6B4A4A">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#6B4A4A" stroke-width="2"></circle><path d="M8 12.5l3 3 5-6" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Today</a>
+<a href="MyVision.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 64px; min-height: 44px; font-size: 12px; font-weight: 700; color: #B20008">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.3 6.4 20.3l1.2-6.3L3 9.6l6.3-.8L12 3z" stroke="#B20008" stroke-width="2" stroke-linejoin="round"></path></svg>My vision</a>
+<a href="Habits.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 64px; min-height: 44px; font-size: 12px; font-weight: 700; color: #6B4A4A">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.5-5.8L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.5 5.8L4 15.5M4 20v-4.5h4.5" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Habits</a>
+<a href="Today.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 64px; min-height: 44px; font-size: 12px; font-weight: 700; color: #6B4A4A">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20V9" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round"></path></svg>Progress</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+componentDidMount() {
+try {
+const page = 'MyVision.dc.html';
+const K = 'pb_nav_stack';
+const ss = window.sessionStorage;
+const read = () => { try { return JSON.parse(ss.getItem(K) || '[]'); } catch (e) { return []; } };
+const link = () => {
+const st = read();
+const prev = st.length > 1 && st[st.length - 1] === page ? st[st.length - 2] : null;
+if (!prev) return;
+document.querySelectorAll('a[data-back]').forEach((a) => a.setAttribute('href', prev));
+};
+link();
+setTimeout(link, 300);
+['pointerdown', 'focusin', 'mouseover'].forEach((ev) => document.addEventListener(ev, link, true));
+document.addEventListener('click', (e) => {
+const a = e.target && e.target.closest ? e.target.closest('a') : null;
+if (!a) return;
+const h = (a.getAttribute('href') || '').replace(/^\.\//, '');
+if (!/\.dc\.html$/.test(h)) return;
+let st = read();
+if (st[st.length - 1] !== page) st = [page];
+st = a.hasAttribute('data-back') ? st.slice(0, -1) : st.concat(h).slice(-30);
+ss.setItem(K, JSON.stringify(st));
+}, true);
+} catch (err) {}
+}
+constructor(props) {
+super(props);
+this.state = {
+id: { text: 'I am a curious, calm person who looks after my body so I can keep learning, working and laughing with the people I love.', open: false, editing: false, draft: '', vOpen: false, versions: [{ date: '16 Nov', text: 'I am a curious person.' }] },
+dims: [
+{ desc: 'I feel strong and full of energy, and I can move freely well into old age.', unsure: false, open: false, editing: false, draft: '', vOpen: false, versions: [{ date: '16 Nov', text: 'I feel okay most days.' }] },
+{ desc: '', unsure: false, open: false, editing: false, draft: '', vOpen: false, versions: [] },
+{ desc: '', unsure: false, open: false, editing: false, draft: '', vOpen: false, versions: [] },
+{ desc: '', unsure: false, open: false, editing: false, draft: '', vOpen: false, versions: [] },
+{ desc: '', unsure: false, open: false, editing: false, draft: '', vOpen: false, versions: [] },
+{ desc: '', unsure: false, open: false, editing: false, draft: '', vOpen: false, versions: [] },
+{ desc: '', unsure: false, open: false, editing: false, draft: '', vOpen: false, versions: [] }
+]
+};
+}
+renderVals() {
+const idState = this.state.id;
+const setId = (patch) => this.setState({ id: Object.assign({}, this.state.id, patch) });
+const chip = { new: ['#FFC3E4', '#3A1A1A', 'New'], progress: ['#FFFFFF', '#6B4A4A', 'In progress'], achieved: ['#E6F6E9', '#00701A', 'Achieved'], paused: ['#EADFE4', '#6B4A4A', 'Paused'], dropped: ['#EADFE4', '#6B4A4A', 'Dropped'] };
+const goal = (name, st) => ({ name, bg: chip[st][0], fg: chip[st][1], label: chip[st][2] });
+const defs = [
+{ name: 'Physical health and energy', goals: [goal('Keep or improve strength', 'new'), goal('Nourishing your body', 'new')] },
+{ name: 'Mental and emotional wellbeing', goals: [goal('Live happily and in line with your identity', 'new')] },
+{ name: 'Relationships and community', goals: [] },
+{ name: 'Career and finances', goals: [] },
+{ name: 'Learning and growth', goals: [] },
+{ name: 'Hobbies, play and joy', goals: [] },
+{ name: 'Lifestyle', goals: [] }
+];
+const dims = defs.map((def, i) => {
+const s = this.state.dims[i];
+const setDim = (patch) => this.setState({ dims: this.state.dims.map((x, j) => j === i ? Object.assign({}, x, patch) : x) });
+const empty = !s.desc;
+return {
+name: def.name,
+open: s.open,
+expanded: s.open ? 'true' : 'false',
+chevron: s.open ? 'M4 10l4-4 4 4' : 'M4 6l4 4 4-4',
+border: s.open ? '#FF8DBD' : '#EADFE4',
+toggle: () => setDim({ open: !s.open, editing: false, vOpen: false }),
+descId: 'dimdesc' + i,
+summary: def.goals.length === 0 ? '' : (def.goals.length === 1 ? '1 goal' : def.goals.length + ' goals'),
+goals: def.goals,
+text: s.desc || 'Describe your best life here',
+textColor: empty ? '#6B4A4A' : '#3A1A1A',
+editLabel: 'Edit description of ' + def.name,
+notEditing: !s.editing,
+editing: s.editing,
+draft: s.draft,
+onDraft: (e) => setDim({ draft: e.target.value }),
+edit: () => setDim({ editing: true, draft: s.desc }),
+cancel: () => setDim({ editing: false, vOpen: false }),
+save: () => {
+const next = s.draft.trim();
+const versions = s.desc && next !== s.desc ? [{ date: '18 Nov', text: s.desc }].concat(s.versions) : s.versions;
+setDim({ desc: next, versions, editing: false, vOpen: false });
+},
+unsurePressed: s.unsure ? 'true' : 'false',
+unsureBg: s.unsure ? '#FFC3E4' : '#FFFFFF',
+unsureBorder: s.unsure ? '#FF8DBD' : '#EADFE4',
+toggleUnsure: () => setDim({ unsure: !s.unsure }),
+vOpen: s.vOpen,
+vExpanded: s.vOpen ? 'true' : 'false',
+vChevron: s.vOpen ? 'M4 10l4-4 4 4' : 'M4 6l4 4 4-4',
+toggleV: () => setDim({ vOpen: !s.vOpen }),
+versions: s.versions,
+noVersions: s.versions.length === 0
+};
+});
+return {
+idText: idState.text,
+idNotEditing: !idState.editing,
+idEditing: idState.editing,
+idDraft: idState.draft,
+idOnDraft: (e) => setId({ draft: e.target.value }),
+idEdit: () => setId({ editing: true, draft: idState.text }),
+idCancel: () => setId({ editing: false }),
+idSave: () => {
+const next = idState.draft.trim();
+if (!next) return;
+const versions = next !== idState.text ? [{ date: '18 Nov', text: idState.text }].concat(idState.versions) : idState.versions;
+setId({ text: next, versions, editing: false });
+},
+idVOpen: idState.vOpen,
+idVExpanded: idState.vOpen ? 'true' : 'false',
+idChevron: idState.vOpen ? 'M4 10l4-4 4 4' : 'M4 6l4 4 4-4',
+idToggleV: () => setId({ vOpen: !idState.vOpen }),
+idVersions: idState.versions,
+idNoVersions: idState.versions.length === 0,
+dims
+};
+}
+}
+</script>
+</body>
+</html>
