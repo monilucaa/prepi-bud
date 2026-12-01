@@ -1,0 +1,10 @@
+{% extends "onboarding/welcome_base.html" %}
+{% block title %}Welcome | PrepiBud{% endblock %}
+{% block welcome_body %}
+<h1>Hi, I'm PrepiBud</h1>
+<p class="lead">Your little prep for a better future 🌈</p>
+<p>I'll help you turn your life vision into goals and daily habits, all anchored in who you are.</p>
+{% endblock %}
+{% block welcome_action %}
+<a class="btn-primary" href="{% url 'onboarding:welcome' step=2 %}">Nice to meet you</a>
+{% endblock %}

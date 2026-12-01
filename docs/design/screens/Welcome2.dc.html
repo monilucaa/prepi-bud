@@ -27,9 +27,15 @@ Back</a>
 <img src="/_blob/09fc19ab6843579ed5f894661353a722" alt="PrepiBud strawberry mascot" style="width: 176px; height: auto">
 <h1 style="margin: 0; font-size: 32px; font-weight: 700; line-height: 1.2; color: #3A1A1A">Getting to know you</h1>
 <p style="margin: 0; font-size: 16px; font-weight: 400; line-height: 1.5; color: #6B4A4A">Help me understand your identity, so we can then work on life vision, goals, &amp; habits to achieve this.</p>
-<a href="Welcome3Open.dc.html" style="display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px; font-size: 14px; font-weight: 600; color: #6B4A4A">Learn more
-<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-</a></div>
+<button type="button" onClick="{{toggleMore}}" aria-expanded="{{moreExpanded}}" style="display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px; border: 0; background: transparent; font-family: inherit; font-size: 14px; font-weight: 600; color: #6B4A4A; cursor: pointer">Learn more
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="{{moreChevron}}" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</button>
+<sc-if value="{{moreOpen}}" hint-placeholder-val="{{false}}">
+<div style="width: 100%; box-sizing: border-box; padding: 16px; border-radius: 16px; background: #FFFFFF; text-align: left">
+<p style="margin: 0; font-size: 14px; font-weight: 400; line-height: 1.5; color: #6B4A4A">PrepiBud starts with who you are. Your identity shapes your life vision, your vision shapes your goals, and your goals shape the habits you do each day. That way, every check-off connects back to what matters to you.</p>
+</div>
+</sc-if>
+</div>
 <a href="Welcome3Open.dc.html" style="display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 28px; background: #B20008; color: #FFFFFF; font-size: 16px; font-weight: 700">Next</a>
 </div>
 </x-dc>
@@ -62,8 +68,18 @@ ss.setItem(K, JSON.stringify(st));
 }, true);
 } catch (err) {}
 }
+constructor(props) {
+super(props);
+this.state = { more: false };
+}
 renderVals() {
-return {};
+const more = this.state.more;
+return {
+moreOpen: more,
+moreExpanded: more ? 'true' : 'false',
+moreChevron: more ? 'M4 10l4-4 4 4' : 'M4 6l4 4 4-4',
+toggleMore: () => this.setState({ more: !more })
+};
 }
 }
 </script>

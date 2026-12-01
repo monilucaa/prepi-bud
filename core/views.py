@@ -1,11 +1,21 @@
 from django.http import HttpResponse, JsonResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.templatetags.static import static
 from django.views.decorators.cache import never_cache
 
+from .services import get_default_user
+
 
 def home(request):
-    return render(request, "core/home.html")
+    """First visit goes to the welcome. After setup, the app opens on Today's plan (R1)."""
+    if get_default_user().has_completed_onboarding:
+        return redirect("core:today")
+    return redirect("onboarding:welcome", step=1)
+
+
+def today(request):
+    """Placeholder until Today's plan is built (a later slice)."""
+    return render(request, "core/today_placeholder.html")
 
 
 def health(request):

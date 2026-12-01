@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}About you | PrepiBud{% endblock %}
+{% block content %}
+<main class="screen setup">
+  {% url 'onboarding:welcome' step=3 as back %}{% include "_back.html" with url=back %}
+  <div class="dots dots-top" aria-hidden="true"><span class="dot is-active"></span><span class="dot"></span></div>
+  <img src="{% static 'brand/prepibud-logo.svg' %}" alt="PrepiBud strawberry mascot" class="mascot mascot-tiny">
+  <h1>About you</h1>
+  <p>Take some time to write one or two sentences about what defines you as a person: who you are, or who you are becoming. Everything else in PrepiBud grows from this.</p>
+  <form method="post" class="stack">
+    {% csrf_token %}
+    <label for="identity" class="field-label">Your identity</label>
+    <textarea id="identity" name="statement" rows="5" placeholder="I am someone who..." class="field field-accent">{{ statement }}</textarea>
+    <div class="example">
+      <span class="example-label">Example</span>
+      <span>{{ example }}</span>
+    </div>
+    <div class="spacer"></div>
+    <button type="submit" class="btn-primary">Continue</button>
+  </form>
+</main>
+{% endblock %}

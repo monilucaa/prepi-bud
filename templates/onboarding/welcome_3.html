@@ -1,0 +1,19 @@
+{% extends "onboarding/welcome_base.html" %}
+{% block title %}Everything in one place | PrepiBud{% endblock %}
+{% block mascot_class %} mascot-small{% endblock %}
+{% block welcome_body %}
+<h1>Everything in one place</h1>
+<p>Your vision, goals and habits live together, so every check-off connects back to what matters to you.</p>
+<details class="learn-more-box"{% if learn_more_open %} open{% endif %}>
+  <summary class="learn-more">Learn more
+    <svg class="chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </summary>
+  <div class="notice">
+    <p class="notice-title">PrepiBud gives general lifestyle guidance, not medical advice.</p>
+    <p>It is made for adults. If you have a health condition, talk to a health professional before changing your routine.</p>
+  </div>
+</details>
+{% endblock %}
+{% block welcome_action %}
+<a class="btn-primary" href="{% url 'vision:identity' %}">Let's begin</a>
+{% endblock %}
