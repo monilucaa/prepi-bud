@@ -11,7 +11,7 @@
       "y": 1200
     },
     "Goals.dc.html": {
-      "h": 844,
+      "h": 1180,
       "is_interactive": true,
       "title": "Goals",
       "w": 390,
@@ -98,14 +98,6 @@
       "x": 470,
       "y": 2871
     },
-    "GoalDetails.dc.html": {
-      "h": 1050,
-      "is_interactive": true,
-      "title": "Goal details",
-      "w": 390,
-      "x": 940,
-      "y": 2871
-    },
     "EditGoal.dc.html": {
       "h": 1000,
       "is_interactive": true,
@@ -143,7 +135,7 @@
     "t3": {
       "kind": "title1",
       "maxW": 1800,
-      "text": "3 In the app: Today, My vision, goal details",
+      "text": "3 In the app: Today, My vision, edit goal",
       "w": 240,
       "x": 1,
       "y": 2642
@@ -162,7 +154,6 @@
     "HabitDetails.dc.html",
     "Today.dc.html",
     "MyVision.dc.html",
-    "GoalDetails.dc.html",
     "EditGoal.dc.html"
   ],
   "pages": [],

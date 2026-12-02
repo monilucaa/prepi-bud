@@ -24,6 +24,11 @@ class Dimension(TimeStamped):
     class Meta:
         ordering = ["position", "id"]
 
+    @property
+    def active_goals(self):
+        """The goals in this area that have not been removed (R7)."""
+        return self.goals.filter(archived_at__isnull=True)
+
 
 class DimensionVersion(TimeStamped):
     """One saved version of an area's description. The newest one is current (R5, R6)."""

@@ -273,7 +273,6 @@ select.field { height: 48px; padding: 0 16px; }
 .three-cols .form-row { flex: 1; min-width: 0; justify-content: flex-end; }
 .three-cols .field { padding: 12px; }
 .kind-form:has(#kind-state:checked) .panel-number { display: none; }
-.kind-form:not(:has(#kind-state:checked)) .panel-state { display: none; }
 
 /* ---- Goal details: status, updates, history ---- */
 .status-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -294,3 +293,56 @@ select.field { height: 48px; padding: 0 16px; }
 .history-item[open] .h-text.clamp { display: block; -webkit-line-clamp: unset; }
 .h-chevron { flex: none; margin-top: 3px; color: var(--ink-secondary); }
 .history-item[open] .h-chevron { transform: rotate(180deg); }
+.hint { font-size: 13px; font-weight: 500; color: var(--ink-secondary); }
+.goal { padding-bottom: 0; }
+.goal .area-head .badge { margin-right: 4px; }
+.goal-body { padding-top: 0; }
+.muted-line { font-size: 13px; font-weight: 600; color: var(--ink-secondary); }
+.goal-description { white-space: pre-line; line-height: 1.5; }
+.goal-when { font-weight: 700; }
+.goal .history { display: flex; flex-direction: column; gap: 8px; }
+
+/* ---- Main menu and Today ---- */
+.has-menu { padding-bottom: 112px; }
+.menu {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; justify-content: center; background: #FFFFFF; border-top: 2px solid var(--border);
+}
+.menu-inner {
+  display: flex; justify-content: space-around; width: 100%; max-width: 430px; box-sizing: border-box;
+  padding: 8px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+.menu a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-width: 64px; min-height: 44px; font-size: 12px; font-weight: 700; color: var(--ink-secondary); text-decoration: none;
+}
+.menu a[aria-current="page"] { color: var(--primary); }
+.today-head { display: flex; align-items: center; justify-content: space-between; }
+.today-date { font-size: 14px; font-weight: 600; color: var(--ink-secondary); }
+.card { border-radius: 20px; background: #FFFFFF; border: 2px solid var(--border); padding: 16px; }
+.identity-card { padding: 0 8px 0 16px; border-radius: 16px; background: #FFFFFF; }
+.identity-head { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-secondary); }
+.identity-text { margin: 0 8px 12px 0; font-size: 14px; font-weight: 500; line-height: 1.5; color: var(--ink); white-space: pre-line; }
+.identity-toggle { flex: 1; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0; border: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer; color: var(--ink-secondary); }
+.empty-card { display: flex; flex-direction: column; gap: 8px; }
+.empty-card .lead { margin: 0; }
+.week { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; background: var(--pink-light); }
+.week-days { display: flex; justify-content: space-between; }
+.week-day { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 40px; min-height: 48px; font-size: 12px; font-weight: 600; color: var(--ink-secondary); }
+.week-dot { width: 28px; height: 28px; box-sizing: border-box; border-radius: 14px; background: #FFFFFF; border: 2px solid var(--border); }
+.week-day.is-today .week-dot { border-color: var(--primary); }
+.week-day.is-today { color: var(--ink); font-weight: 700; }
+.placeholder { align-items: flex-start; }
+a.link { color: var(--primary); font-weight: 700; text-decoration: none; }
+.identity-box { padding: 0 8px 0 16px; border-radius: 16px; border-color: var(--border); }
+.area-body.flush { padding-left: 0; padding-right: 8px; }
+.area-goals { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 12px; }
+.goal-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 12px;
+  border-radius: 12px; background: var(--pink-light); font-size: 14px; font-weight: 700; color: var(--ink); text-decoration: none;
+}
+.goals-link {
+  display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 16px;
+  border-radius: 16px; background: #FFFFFF; border: 2px solid var(--border); font-size: 16px; font-weight: 700; color: var(--ink); text-decoration: none;
+}

@@ -21,8 +21,8 @@
       {% for e in form.title.errors %}<p class="error" role="alert">{{ e }}</p>{% endfor %}
     </div>
     <div class="form-row">
-      <label class="field-label" for="id_description">Description <span class="optional">(optional)</span></label>
-      <textarea id="id_description" name="description" rows="2" class="field">{{ form.description.value|default:'' }}</textarea>
+      <label class="field-label" for="id_description">Describe the state you want to reach <span class="optional">(optional)</span></label>
+      <textarea id="id_description" name="description" rows="3" class="field" placeholder="e.g. Feel calm and rested most days">{{ form.description.value|default:'' }}</textarea>
     </div>
     <div class="kind-form">
       <span class="field-label">How will you know?</span>
@@ -50,17 +50,13 @@
         {% for e in form.unit.errors %}<p class="error" role="alert">{{ e }}</p>{% endfor %}
         {% for e in form.start_value.errors %}<p class="error" role="alert">Start: {{ e }}</p>{% endfor %}
         {% for e in form.target_value.errors %}<p class="error" role="alert">Target: {{ e }}</p>{% endfor %}
-        <div class="form-row">
-          <label class="field-label" for="id_target_date">Target date <span class="optional">(optional)</span></label>
-          <input id="id_target_date" name="target_date" type="date" class="field" value="{{ form.target_date.value|default:'' }}">
-          {% for e in form.target_date.errors %}<p class="error" role="alert">{{ e }}</p>{% endfor %}
-        </div>
       </div>
-      <div class="panel panel-state">
-        <label class="field-label" for="id_state_text">Describe the state you want to reach</label>
-        <textarea id="id_state_text" name="state_text" rows="3" class="field" placeholder="e.g. Feel calm and rested most days">{{ form.state_text.value|default:'' }}</textarea>
-        {% for e in form.state_text.errors %}<p class="error" role="alert">{{ e }}</p>{% endfor %}
-      </div>
+    </div>
+    <div class="form-row">
+      <label class="field-label" for="id_target_date">Target date <span class="optional">(optional)</span></label>
+      <input id="id_target_date" name="target_date" type="date" class="field" value="{{ form.target_date.value|default:'' }}">
+      <p class="hint">Leave it empty if this is something you want to keep doing.</p>
+      {% for e in form.target_date.errors %}<p class="error" role="alert">{{ e }}</p>{% endfor %}
     </div>
     <div class="spacer"></div>
     {% if editing %}

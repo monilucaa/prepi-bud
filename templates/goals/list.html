@@ -1,21 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Your goals | PrepiBud{% endblock %}
 {% block content %}
-<main class="screen{% if setting_up %} setup{% endif %}">
-  {% include "_back.html" with url=back_url %}
+<main class="screen{% if setting_up %} setup{% else %} has-menu{% endif %}">
+  {% if setting_up or back_url %}{% include "_back.html" with url=back_url %}{% endif %}
   {% if setting_up %}<div class="dots dots-top" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot is-active"></span><span class="dot"></span></div>{% endif %}
-  <h1>What do you want to work towards?</h1>
-  <p>We added three goals to start you off. Change them, pause them or add your own.</p>
+  <h1>{% if setting_up %}What do you want to work towards?{% else %}Your goals{% endif %}</h1>
+  {% if setting_up %}<p>We added three goals to start you off. Change them, pause them or add your own.</p>{% endif %}
   <div class="goal-groups">
     {% for group in groups %}
     <section class="goal-group">
       <h2 class="group-title">{{ group.dimension.name }}</h2>
-      {% for goal in group.goals %}
-      <a class="goal-row" href="{% url 'goals:detail' goal.pk %}">
-        <span class="goal-name">{{ goal.title }}</span>
-        <span class="badge">{{ goal.get_status_display }}</span>
-      </a>
-      {% endfor %}
+      {% for card in group.goals %}{% include "goals/_goal.html" with goal=card.goal mode=card.mode statuses=statuses history=card.history %}{% endfor %}
     </section>
     {% empty %}
     <p class="ink">No goals yet. Add your first one with the plus button.</p>
@@ -26,12 +21,13 @@
       </a>
     </div>
   </div>
-  <div class="spacer"></div>
   {% if setting_up %}
+  <div class="spacer"></div>
   <form method="post" action="{% url 'onboarding:finish' %}">
     {% csrf_token %}
     <button type="submit" class="btn-primary btn-block">Continue</button>
   </form>
   {% endif %}
 </main>
+{% if not setting_up %}{% include "_menu.html" with active="vision" %}{% endif %}
 {% endblock %}

@@ -17,8 +17,8 @@ Skills applied: `product-management:write-spec`.
 **Job 2. Goals: "As a user, I want to see, add, edit and remove the goals in my vision."**
 
 - See the three sample goals that already exist, and continue even if you add none (R12).
-- See all goals grouped by area of life, and open one to see its details (R7).
-- Add a goal to an area. It is either measurable (unit, optional starting value, target value and target date) or a state in free text, and it starts as "new" (R7, R8).
+- See all goals grouped by area of life, and open any goal in place, the same way as an area of life, to see its details (R7).
+- Add a goal to an area: a name, a description of the state you want to reach, and how you will know, either by a number (unit, optional starting value and target value) or by that state alone. A target date is optional, and with none the goal is ongoing. It starts as "new" (R7, R8).
 - Edit a goal, or remove it (archived, not deleted) (R7, R29).
 - Change a goal's status to new, in progress, achieved, paused or dropped, and see the dated history of status changes (R9).
 - Log an update on a goal at any time, with a note and, for a measurable goal, an optional current value. Updates and status changes appear together in the goal's history (R10).
@@ -71,8 +71,8 @@ Skills applied: `product-management:write-spec`.
 
 ### Goals
 
-- **R7.** A goal belongs to one dimension. The user can create, view, edit and remove (archive) goals.
-- **R8.** A goal is either measurable or a state (free text). A measurable goal has a unit, and optionally a starting value, a target value and a target date. For example, losing weight from 52 to 50 kg has a starting value of 52.
+- **R7.** A goal belongs to one dimension. The user can create, view, edit and remove (archive) goals. In the goals list every goal opens in place, like an area of life, and shows its details, status, updates and history there.
+- **R8.** A goal has a description that says what state the user wants to reach, and the description is optional. The user says how they will know: a number or a state. A number goal has a unit, and optionally a starting value and a target value. A state goal needs nothing more than its description. Any goal has an optional target date, and a goal without one is ongoing, meaning the user wants to keep doing it. For example, losing weight from 52 to 50 kg has a starting value of 52, and "feel calm and rested" is a state.
 - **R9.** A goal has one status: new, in progress, achieved, dropped or paused. A new goal starts as "new". The user can change the status at any time, and each change is saved with its date.
 - **R10.** The user can add an update to any goal at any time. An update has a date, a note and, for a measurable goal, an optional current value.
 - **R11.** *(v2, not in the first version.)* The goals list can be filtered by status. The default view shows ongoing goals (new and in progress), and achieved goals can be viewed separately.

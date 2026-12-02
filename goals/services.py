@@ -29,7 +29,7 @@ def ensure_sample_goals(user):
     dimensions = {d.name: d for d in active_dimensions(user)}
     for area, title, state in SAMPLE_GOALS:
         if area in dimensions:
-            create_goal(dimension=dimensions[area], title=title, kind=Goal.STATE, state_text=state)
+            create_goal(dimension=dimensions[area], title=title, kind=Goal.STATE, description=state)
 
 
 def goals_by_area(user):

@@ -27,6 +27,13 @@
       <button type="submit" class="btn-primary btn-sm">Save</button>
     </div>
   </form>
+  {% with goals=dimension.active_goals %}{% if goals %}
+  <div class="area-goals">
+    {% for goal in goals %}
+    <a class="goal-link" href="{% url 'goals:list' %}?open={{ goal.pk }}"><span>{{ goal.title }}</span><span class="badge">{{ goal.get_status_display }}</span></a>
+    {% endfor %}
+  </div>
+  {% endif %}{% endwith %}
   {% endif %}
   {% elif mode == "rename" %}
   <form class="area-body" hx-post="{% url 'vision:area-rename' dimension.pk %}" hx-target="#area-{{ dimension.pk }}" hx-swap="outerHTML">

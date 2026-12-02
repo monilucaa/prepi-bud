@@ -36,13 +36,12 @@ erDiagram
         int id PK
         int dimension_id FK
         string title
-        text description "optional"
+        text description "optional, the state the user wants to reach"
         string kind "measurable or state"
         string unit "measurable goals"
         decimal start_value "optional"
         decimal target_value "optional"
-        date target_date "optional"
-        text state_text
+        date target_date "optional, empty means ongoing"
         string status "new, in_progress, achieved, dropped, paused"
         datetime archived_at
     }

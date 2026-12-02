@@ -9,8 +9,10 @@ from vision.models import Dimension
 class Goal(TimeStamped):
     """Something the user wants to work towards in one area of life (R7, R8, R9).
 
-    A goal is either measurable (a unit, with optional start, target and date)
-    or a state, described in free text. Removing a goal archives it (R29).
+    The description says what state the user wants to reach. A goal is either
+    measurable (a unit, with an optional start and target) or a state, which
+    needs nothing more than the description. Any goal can have a target date;
+    with none, it is ongoing. Removing a goal archives it (R29).
     """
 
     MEASURABLE = "measurable"
@@ -32,13 +34,14 @@ class Goal(TimeStamped):
 
     dimension = models.ForeignKey(Dimension, on_delete=models.CASCADE, related_name="goals")
     title = models.CharField(max_length=200)
+    # Describes the state the user wants to reach. Optional (R7).
     description = models.TextField(blank=True)
+    # Whether the user will know by a number (unit, start, target) or just by the state described above (R8).
     kind = models.CharField(max_length=12, choices=KIND_CHOICES, default=MEASURABLE)
     unit = models.CharField(max_length=40, blank=True)
     start_value = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     target_value = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     target_date = models.DateField(null=True, blank=True)
-    state_text = models.TextField(blank=True)
     status = models.CharField(max_length=12, choices=STATUS_CHOICES, default=NEW)
     archived_at = models.DateTimeField(null=True, blank=True)
 
@@ -49,25 +52,28 @@ class Goal(TimeStamped):
         return self.title
 
     @property
-    def target_summary(self):
-        """One line about what the user is aiming for, such as "From 52 kg to 50 kg by 31 March 2027"."""
-        if self.kind == self.STATE:
-            return self.state_text
+    def measure_summary(self):
+        """What the number goal measures, such as "From 52 kg to 50 kg". Empty for a state goal (R8)."""
+        if self.kind != self.MEASURABLE:
+            return ""
 
         def number(value):
             return f"{Decimal(str(value)).normalize():f}"
 
         if self.start_value is not None and self.target_value is not None:
-            text = f"From {number(self.start_value)} {self.unit} to {number(self.target_value)} {self.unit}"
-        elif self.target_value is not None:
-            text = f"Reach {number(self.target_value)} {self.unit}"
-        elif self.start_value is not None:
-            text = f"Start at {number(self.start_value)} {self.unit}"
-        else:
-            text = f"Measured in {self.unit}"
+            return f"From {number(self.start_value)} {self.unit} to {number(self.target_value)} {self.unit}"
+        if self.target_value is not None:
+            return f"Reach {number(self.target_value)} {self.unit}"
+        if self.start_value is not None:
+            return f"Start at {number(self.start_value)} {self.unit}"
+        return f"Measured in {self.unit}"
+
+    @property
+    def when_summary(self):
+        """"By 31 March 2027", or "Ongoing" when there is no target date (R8)."""
         if self.target_date:
-            text += f" by {self.target_date.day} {self.target_date:%B %Y}"
-        return text
+            return f"By {self.target_date.day} {self.target_date:%B %Y}"
+        return "Ongoing"
 
 
 class GoalStatusChange(TimeStamped):
