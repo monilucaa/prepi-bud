@@ -1,0 +1,39 @@
+<div id="goal-activity" class="goal-activity">
+  <div class="status-row">
+    <label class="field-label" for="goal-status">Status</label>
+    <select id="goal-status" name="status" class="field status-select"
+            hx-post="{% url 'goals:status' goal.pk %}" hx-trigger="change" hx-target="#goal-activity" hx-swap="outerHTML">
+      {% for value, label in statuses %}<option value="{{ value }}" {% if goal.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <form class="update-form" hx-post="{% url 'goals:update' goal.pk %}" hx-target="#goal-activity" hx-swap="outerHTML">
+    <label class="field-label" for="goal-note">Log an update</label>
+    <textarea id="goal-note" name="note" rows="2" class="field" placeholder="What happened?">{{ note }}</textarea>
+    {% if update_error %}<p class="error" role="alert">{{ update_error }}</p>{% endif %}
+    <div class="update-actions">
+      {% if goal.kind == "measurable" %}
+      <label class="visually-hidden" for="goal-value">Current value in {{ goal.unit }}</label>
+      <input id="goal-value" name="current_value" type="text" inputmode="decimal" class="field value-field" placeholder="Now: {{ goal.unit }}" value="{{ current_value }}" autocomplete="off">
+      {% endif %}
+      <button type="submit" class="btn-primary btn-sm btn-tall">Add update</button>
+    </div>
+  </form>
+  <div class="history">
+    <span class="field-label">History</span>
+    {% for item in history %}
+      {% if item.long %}
+      <details class="history-item">
+        <summary>
+          <span class="h-date">{{ item.date|date:"j M" }}</span>
+          <span class="h-text clamp">{{ item.text }}</span>
+        </summary>
+        <p class="h-full">{{ item.text }}</p>
+      </details>
+      {% else %}
+      <div class="history-item">
+        <div class="h-row"><span class="h-date">{{ item.date|date:"j M" }}</span><span class="h-text">{{ item.text }}</span></div>
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>

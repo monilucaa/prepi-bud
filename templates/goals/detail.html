@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ goal.title }} | PrepiBud{% endblock %}
+{% block content %}
+<main class="screen{% if has_menu %} has-menu{% endif %}">
+  <a class="back" href="{{ back_url }}">&larr; Back</a>
+  <div class="detail-head">
+    <h1>Goal</h1>
+    <a class="icon-btn head-icon" href="{% url 'goals:detail' goal.pk %}?remove=1" aria-label="Remove goal">&#128465;</a>
+  </div>
+  {% if removing %}
+  <div class="confirm" role="alertdialog" aria-label="Remove goal">
+    <p>Remove this goal? Your history is kept.</p>
+    <form method="post" action="{% url 'goals:remove' goal.pk %}" class="row-end">
+      {% csrf_token %}
+      <a class="btn-text" href="{% url 'goals:detail' goal.pk %}">Keep it</a>
+      <button type="submit" class="btn-primary">Remove</button>
+    </form>
+  </div>
+  {% endif %}
+  <form method="post" class="goal-form">
+    {% csrf_token %}
+    <div class="form-row">
+      <label class="field-label" for="id_dimension">Area of life</label>
+      <select name="dimension" id="id_dimension" class="field">
+        {% for value, label in form.fields.dimension.choices %}
+        <option value="{{ value }}" {% if form.dimension.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-row">
+      <label class="field-label" for="id_title">Goal</label>
+      <input id="id_title" name="title" type="text" class="field" value="{{ form.title.value|default:'' }}" autocomplete="off">
+      {% for e in form.title.errors %}<p class="error" role="alert">{{ e }}</p>{% endfor %}
+    </div>
+    <div class="form-row">
+      <label class="field-label" for="id_description">Describe the state you want to reach <span class="optional">(optional)</span></label>
+      <textarea id="id_description" name="description" rows="3" class="field">{{ form.description.value|default:'' }}</textarea>
+    </div>
+    <div class="kind-form">
+      <span class="field-label">How will you know?</span>
+      <div class="segmented" role="radiogroup">
+        <input type="radio" id="kind-number" name="kind" value="measurable" {% if form.kind.value == "measurable" %}checked{% endif %}>
+        <label for="kind-number">A number</label>
+        <input type="radio" id="kind-state" name="kind" value="state" {% if form.kind.value != "measurable" %}checked{% endif %}>
+        <label for="kind-state">A state</label>
+      </div>
+      <div class="panel panel-number">
+        <div class="three-cols">
+          <div class="form-row"><label class="field-label" for="id_unit">Unit</label>
+            <input id="id_unit" name="unit" type="text" class="field" placeholder="kg" value="{{ form.unit.value|default:'' }}" autocomplete="off"></div>
+          <div class="form-row"><label class="field-label" for="id_start_value">Start <span class="optional">(optional)</span></label>
+            <input id="id_start_value" name="start_value" type="text" inputmode="decimal" class="field" value="{{ form.start_value.value|default:'' }}"></div>
+          <div class="form-row"><label class="field-label" for="id_target_value">Target <span class="optional">(optional)</span></label>
+            <input id="id_target_value" name="target_value" type="text" inputmode="decimal" class="field" value="{{ form.target_value.value|default:'' }}"></div>
+        </div>
+        {% for e in form.unit.errors %}<p class="error" role="alert">{{ e }}</p>{% endfor %}
+        {% for e in form.start_value.errors %}<p class="error" role="alert">Start: {{ e }}</p>{% endfor %}
+        {% for e in form.target_value.errors %}<p class="error" role="alert">Target: {{ e }}</p>{% endfor %}
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="field-label" for="id_target_date">Target date <span class="optional">(optional)</span></label>
+      <input id="id_target_date" name="target_date" type="date" class="field" value="{{ form.target_date.value|default:'' }}">
+      <p class="hint">Leave it empty if this is something you want to keep doing.</p>
+      {% for e in form.target_date.errors %}<p class="error" role="alert">{{ e }}</p>{% endfor %}
+    </div>
+    <div class="row-end">
+      <a class="btn-text" href="{{ back_url }}">Cancel</a>
+      <button type="submit" class="btn-primary">Save</button>
+    </div>
+  </form>
+  {% include "goals/_activity.html" %}
+</main>
+{% if has_menu %}{% include "_menu.html" with active="vision" %}{% endif %}
+{% endblock %}

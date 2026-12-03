@@ -25,208 +25,167 @@ class GoalTestCase(TestCase):
         return services.create_goal(**defaults)
 
     def card(self, goal, query=""):
-        return self.client.get(reverse("goals:detail", args=[goal.pk]) + query, **HX)
+        return self.client.get(reverse("goals:detail", args=[goal.pk]) + query)
 
 
 class SampleGoalTests(GoalTestCase):
-    def test_three_sample_goals_appear_on_first_visit(self):  # R12
-        response = self.client.get(reverse("goals:list"))
-        for title in ["Keep or improve strength", "Nourishing your body", "Live happily and in line with your identity"]:
-            self.assertContains(response, title)
+    def test_three_sample_goals_appear_under_their_areas_on_first_visit(self):  # R7, R12
+        self.client.get(reverse("vision:setup-vision"))
         self.assertEqual(Goal.objects.count(), 3)
+        for area in vision_services.active_dimensions(self.user):
+            response = self.client.get(reverse("vision:setup-vision") + f"?open={area.pk}")
+            for goal in area.active_goals:
+                self.assertContains(response, goal.title)
 
     def test_samples_describe_the_state_in_the_description(self):  # R12
-        self.client.get(reverse("goals:list"))
+        self.client.get(reverse("vision:setup-vision"))
         self.assertTrue(all(g.description for g in Goal.objects.all()))
 
     def test_samples_are_grouped_under_their_areas(self):  # R7, R12
-        groups = {g["dimension"].name: [c["goal"].title for c in g["goals"]] for g in self.client.get(reverse("goals:list")).context["groups"]}
-        self.assertEqual(groups["Physical health and energy"], ["Keep or improve strength", "Nourishing your body"])
-        self.assertEqual(groups["Mental and emotional wellbeing"], ["Live happily and in line with your identity"])
+        self.client.get(reverse("vision:setup-vision"))
+        by_area = {}
+        for g in Goal.objects.all().order_by("pk"):
+            by_area.setdefault(g.dimension.name, []).append(g.title)
+        self.assertEqual(by_area["Physical health and energy"], ["Keep or improve strength", "Nourishing your body"])
+        self.assertEqual(by_area["Mental and emotional wellbeing"], ["Live happily and in line with your identity"])
 
     def test_samples_are_added_only_once(self):  # R12
-        self.client.get(reverse("goals:list"))
+        self.client.get(reverse("vision:setup-vision"))
         for goal in Goal.objects.all():
             services.archive_goal(goal)
-        self.client.get(reverse("goals:list"))
+        response = self.client.get(reverse("vision:setup-vision"))
         self.assertEqual(Goal.objects.count(), 3)
-        self.assertNotContains(self.client.get(reverse("goals:list")), "Nourishing your body")
+        self.assertNotContains(response, "Nourishing your body")
 
     def test_sample_for_a_removed_area_is_skipped(self):  # R4, R12
         vision_services.archive_dimension(vision_services.active_dimensions(self.user).get(name="Physical health and energy"))
-        self.client.get(reverse("goals:list"))
+        self.client.get(reverse("vision:setup-vision"))
         self.assertEqual(Goal.objects.count(), 1)
 
     def test_sample_goals_have_a_status_record(self):  # R9, R12
-        self.client.get(reverse("goals:list"))
+        self.client.get(reverse("vision:setup-vision"))
         self.assertEqual(Goal.objects.first().status_changes.count(), 1)
 
-    def test_setup_shows_continue_and_finishes_onboarding(self):
-        response = self.client.get(reverse("goals:list"))
-        self.assertContains(response, reverse("onboarding:finish"))
-        self.assertContains(response, reverse("vision:setup-vision"))  # back link
-        self.assertNotContains(response, 'aria-label="Main"')  # no menu during setup (R32)
-
-    def test_after_setup_there_is_a_menu_and_no_continue(self):  # R32
-        complete_onboarding(self.user)
-        response = self.client.get(reverse("goals:list"))
-        self.assertNotContains(response, reverse("onboarding:finish"))
-        self.assertContains(response, 'aria-label="Main"')
+    def test_goals_are_listed_with_the_area_description_visible(self):  # R5, R7
+        area = self.area
+        vision_services.save_description(area, "Strong and calm")
+        self.make_goal()
+        response = self.client.get(reverse("vision:my-vision") + f"?open={area.pk}")
+        self.assertContains(response, "Strong and calm")
+        self.assertContains(response, "Walk more")
+        self.assertContains(response, reverse("goals:detail", args=[Goal.objects.get(title="Walk more").pk]))
 
 
-class ExpandableListTests(GoalTestCase):
-    def test_goals_are_closed_in_the_list(self):  # R7
-        goal = self.make_goal()
-        response = self.client.get(reverse("goals:list"))
-        self.assertContains(response, 'aria-expanded="false"')
-        self.assertNotContains(response, "Log an update")
-        self.assertContains(response, f'hx-get="{reverse("goals:detail", args=[goal.pk])}?open=1"')
+class AddUnderAreaTests(GoalTestCase):
+    def add(self, title, area=None):
+        return self.client.post(reverse("goals:add", args=[(area or self.area).pk]), {"title": title}, **HX)
 
-    def test_opening_a_goal_shows_everything_in_place(self):  # R7, R9, R10
-        goal = self.make_goal(kind=Goal.MEASURABLE, unit="km", start_value=5, target_value=10, target_date=date(2027, 3, 31), description="Run easily")
-        response = self.card(goal, "?open=1")
-        self.assertContains(response, "Run easily")
-        self.assertContains(response, "From 5 km to 10 km · By 31 March 2027")
-        self.assertContains(response, "Log an update")
-        self.assertContains(response, "<select")
-        self.assertContains(response, reverse("goals:edit", args=[goal.pk]))
+    def test_a_name_alone_makes_a_state_goal(self):  # R7, R8
+        response = self.add("  Run a 10k  ")
+        goal = Goal.objects.get(title="Run a 10k")
+        self.assertEqual((goal.kind, goal.description, goal.status, goal.target_date), (Goal.STATE, "", "new", None))
+        self.assertContains(response, "Run a 10k")
+        self.assertEqual(goal.status_changes.count(), 1)  # R9
 
-    def test_closing_a_goal_returns_the_closed_card(self):
-        goal = self.make_goal()
-        response = self.card(goal)
-        self.assertContains(response, 'aria-expanded="false"')
-        self.assertNotContains(response, "Log an update")
-
-    def test_list_can_open_a_goal_straight_away(self):
-        goal = self.make_goal()
-        response = self.client.get(reverse("goals:list") + f"?open={goal.pk}")
-        self.assertContains(response, "Log an update")
-
-    def test_opening_without_htmx_goes_to_the_list(self):
-        goal = self.make_goal()
-        response = self.client.get(reverse("goals:detail", args=[goal.pk]))
-        self.assertRedirects(response, reverse("goals:list") + f"?open={goal.pk}")
-
-    def test_an_ongoing_goal_says_so(self):  # R8
-        goal = self.make_goal()
-        self.assertContains(self.card(goal, "?open=1"), "Ongoing")
-
-    def test_a_state_goal_has_no_number_line(self):  # R8
-        goal = self.make_goal(target_date=date(2026, 12, 31))
-        response = self.card(goal, "?open=1")
-        self.assertContains(response, "By 31 December 2026")
-        self.assertNotContains(response, "Measured in")
-
-
-class AddGoalTests(GoalTestCase):
-    def post(self, **data):
-        base = {"dimension": self.area.pk, "title": "Reach a comfortable weight", "kind": "measurable", "unit": "kg"}
-        base.update(data)
-        return self.client.post(reverse("goals:new"), base)
-
-    def test_form_has_one_description_and_an_optional_date(self):  # R7, R8
-        response = self.client.get(reverse("goals:new"))
-        self.assertContains(response, "Add a goal")
-        self.assertContains(response, ">Physical health and energy<")
-        self.assertContains(response, "Describe the state you want to reach")
-        self.assertContains(response, "Leave it empty if this is something you want to keep doing")
-        self.assertNotContains(response, "state_text")
-        self.assertEqual(response.content.decode().count("<textarea"), 1)
-
-    def test_add_a_number_goal(self):  # R7, R8
-        response = self.post(start_value="52", target_value="50", target_date="2027-03-31", description="Feel good")
-        goal = Goal.objects.get(title="Reach a comfortable weight")
-        self.assertRedirects(response, reverse("goals:list") + f"?open={goal.pk}")
-        self.assertEqual((goal.kind, goal.unit, str(goal.start_value), str(goal.target_value)), ("measurable", "kg", "52.00", "50.00"))
-        self.assertEqual(goal.target_date, date(2027, 3, 31))
-        self.assertEqual(goal.description, "Feel good")
-        self.assertEqual(goal.status, "new")  # R9
-
-    def test_start_target_and_date_are_optional(self):  # R8
-        self.post()
-        goal = Goal.objects.get(title="Reach a comfortable weight")
-        self.assertIsNone(goal.start_value)
-        self.assertIsNone(goal.target_date)  # no date means ongoing
-
-    def test_add_a_state_goal_needs_only_a_name(self):  # R8
-        response = self.post(kind="state", unit="", title="Calm")
-        self.assertEqual(response.status_code, 302)
-        goal = Goal.objects.get(title="Calm")
-        self.assertEqual((goal.kind, goal.description), ("state", ""))
-
-    def test_a_state_goal_can_have_a_target_date(self):  # R8
-        self.post(kind="state", unit="", title="Calm", target_date="2026-12-31")
-        self.assertEqual(Goal.objects.get(title="Calm").target_date, date(2026, 12, 31))
-
-    def test_switching_to_state_drops_number_fields_but_keeps_the_date(self):  # R8
-        self.post(kind="state", unit="kg", start_value="5", target_value="9", title="Calm", target_date="2026-12-31")
-        goal = Goal.objects.get(title="Calm")
-        self.assertEqual(goal.unit, "")
-        self.assertIsNone(goal.start_value)
-        self.assertIsNone(goal.target_value)
-        self.assertEqual(goal.target_date, date(2026, 12, 31))
+    def test_the_area_stays_open_with_its_vision_visible(self):  # R7
+        vision_services.save_description(self.area, "Strong and calm")
+        response = self.add("Run a 10k")
+        self.assertContains(response, "Strong and calm")
+        self.assertContains(response, 'name="title"')
 
     def test_name_is_required(self):
-        response = self.post(title="  ")
+        response = self.add("   ")
         self.assertContains(response, "Please give the goal a name.")
         self.assertEqual(Goal.objects.count(), 0)
 
-    def test_number_goal_needs_a_unit(self):  # R8
-        self.assertContains(self.post(unit=""), "Please say what you measure")
-
-    def test_bad_number_is_explained(self):
-        response = self.post(target_value="abc")
-        self.assertContains(response, "Target:")
-        self.assertEqual(Goal.objects.count(), 0)
-
-    def test_area_can_be_preselected(self):
-        other = vision_services.active_dimensions(self.user)[2]
-        self.assertContains(self.client.get(reverse("goals:new") + f"?area={other.pk}"), f'value="{other.pk}" selected')
-
     def test_cannot_add_to_a_removed_area(self):
         vision_services.archive_dimension(self.area)
-        response = self.post()
-        self.assertEqual(Goal.objects.count(), 0)
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.add("x").status_code, 404)
 
-    def test_new_goal_has_a_first_status_record(self):  # R9
-        self.post()
-        self.assertEqual([c.status for c in Goal.objects.get().status_changes.all()], ["new"])
+    def test_add_needs_a_post(self):
+        self.assertEqual(self.client.get(reverse("goals:add", args=[self.area.pk])).status_code, 405)
+
+    def test_old_list_address_leads_to_the_vision(self):
+        self.assertRedirects(self.client.get(reverse("goals:list")), reverse("vision:setup-vision"), fetch_redirect_response=False)
+        complete_onboarding(self.user)
+        self.assertRedirects(self.client.get(reverse("goals:list")), reverse("vision:my-vision"), fetch_redirect_response=False)
 
 
-class EditRemoveTests(GoalTestCase):
-    def test_edit_form_is_prefilled(self):  # R7
+class GoalScreenTests(GoalTestCase):
+    def save(self, goal, **data):
+        base = {"dimension": goal.dimension_id, "title": goal.title, "kind": "state"}
+        base.update(data)
+        return self.client.post(reverse("goals:detail", args=[goal.pk]), base)
+
+    def test_screen_is_prefilled(self):  # R7
         goal = self.make_goal()
-        response = self.client.get(reverse("goals:edit", args=[goal.pk]))
-        self.assertContains(response, "Edit goal")
+        response = self.card(goal)
+        self.assertContains(response, "Goal")
         self.assertContains(response, 'value="Walk more"')
         self.assertContains(response, "Walk daily")
+        self.assertContains(response, "Describe the state you want to reach")
+        self.assertContains(response, "Leave it empty if this is something you want to keep doing")
+        self.assertEqual(response.content.decode().count("<textarea"), 2)  # description + update note
 
-    def test_edit_saves_changes_and_returns_to_the_open_goal(self):  # R7
+    def test_save_returns_to_the_area_on_the_vision(self):  # R7
         goal = self.make_goal()
-        response = self.client.post(reverse("goals:edit", args=[goal.pk]), {
-            "dimension": self.area.pk, "title": "Walk a lot", "kind": "state", "description": "Walk every day"})
-        self.assertRedirects(response, reverse("goals:list") + f"?open={goal.pk}")
+        response = self.save(goal, title="Walk a lot", description="Walk every day")
+        self.assertRedirects(response, reverse("vision:setup-vision") + f"?open={self.area.pk}", fetch_redirect_response=False)
         goal.refresh_from_db()
         self.assertEqual((goal.title, goal.description), ("Walk a lot", "Walk every day"))
 
-    def test_edit_can_clear_the_date_to_make_a_goal_ongoing(self):  # R8
+    def test_after_setup_save_returns_to_my_vision(self):  # R32
+        complete_onboarding(self.user)
+        goal = self.make_goal()
+        self.assertRedirects(self.save(goal), reverse("vision:my-vision") + f"?open={self.area.pk}", fetch_redirect_response=False)
+        self.assertContains(self.card(goal), 'aria-label="Main"')
+
+    def test_no_menu_during_setup(self):  # R32
+        self.assertNotContains(self.card(self.make_goal()), 'aria-label="Main"')
+
+    def test_add_numbers(self):  # R8
+        goal = self.make_goal()
+        self.save(goal, kind="measurable", unit="km", start_value="5", target_value="10", target_date="2027-03-31")
+        goal.refresh_from_db()
+        self.assertEqual((goal.kind, goal.unit, goal.measure_summary, goal.when_summary), ("measurable", "km", "From 5 km to 10 km", "By 31 March 2027"))
+
+    def test_number_goal_needs_a_unit(self):  # R8
+        response = self.save(self.make_goal(), kind="measurable")
+        self.assertContains(response, "Please say what you measure, for example kg.")
+
+    def test_bad_number_is_explained(self):
+        response = self.save(self.make_goal(), kind="measurable", unit="kg", target_value="abc")
+        self.assertContains(response, "number")
+
+    def test_start_target_and_date_are_optional(self):  # R8
+        goal = self.make_goal()
+        self.save(goal, kind="measurable", unit="kg")
+        goal.refresh_from_db()
+        self.assertIsNone(goal.target_value)
+        self.assertEqual(goal.when_summary, "Ongoing")
+
+    def test_switching_to_state_drops_number_fields_but_keeps_the_date(self):  # R8
+        goal = self.make_goal(kind=Goal.MEASURABLE, unit="kg", start_value=5, target_value=3, target_date=date(2027, 1, 1))
+        self.save(goal, kind="state", unit="kg", start_value="5", target_value="3", target_date="2027-01-01")
+        goal.refresh_from_db()
+        self.assertEqual((goal.unit, goal.start_value, goal.target_value, goal.target_date), ("", None, None, date(2027, 1, 1)))
+
+    def test_can_clear_the_date_to_make_a_goal_ongoing(self):  # R8
         goal = self.make_goal(target_date=date(2026, 12, 31))
-        self.client.post(reverse("goals:edit", args=[goal.pk]), {
-            "dimension": self.area.pk, "title": "Walk more", "kind": "state", "target_date": ""})
+        self.save(goal, target_date="")
         goal.refresh_from_db()
         self.assertIsNone(goal.target_date)
 
-    def test_edit_can_move_a_goal_to_another_area(self):  # R7
+    def test_can_move_a_goal_to_another_area(self):  # R7
         goal = self.make_goal()
         other = vision_services.active_dimensions(self.user)[1]
-        self.client.post(reverse("goals:edit", args=[goal.pk]), {"dimension": other.pk, "title": "Walk more", "kind": "state"})
+        self.save(goal, dimension=other.pk)
         goal.refresh_from_db()
         self.assertEqual(goal.dimension, other)
 
-    def test_edit_with_errors_keeps_the_goal(self):
+    def test_errors_keep_the_goal(self):
         goal = self.make_goal()
-        response = self.client.post(reverse("goals:edit", args=[goal.pk]), {"dimension": self.area.pk, "title": "", "kind": "state"})
+        response = self.save(goal, title="")
         self.assertContains(response, "Please give the goal a name.")
         goal.refresh_from_db()
         self.assertEqual(goal.title, "Walk more")
@@ -234,30 +193,24 @@ class EditRemoveTests(GoalTestCase):
     def test_remove_asks_first(self):
         goal = self.make_goal()
         response = self.card(goal, "?remove=1")
-        self.assertContains(response, "Remove \"Walk more\"?")
+        self.assertContains(response, "Remove this goal?")
         goal.refresh_from_db()
         self.assertIsNone(goal.archived_at)
 
     def test_remove_archives_not_deletes(self):  # R7, R29
         goal = self.make_goal()
-        response = self.client.post(reverse("goals:remove", args=[goal.pk]), **HX)
-        self.assertEqual(response["HX-Redirect"], reverse("goals:list"))
+        response = self.client.post(reverse("goals:remove", args=[goal.pk]))
+        self.assertRedirects(response, reverse("vision:setup-vision") + f"?open={self.area.pk}", fetch_redirect_response=False)
         goal.refresh_from_db()
         self.assertIsNotNone(goal.archived_at)
         self.assertEqual(self.card(goal).status_code, 404)
-        self.assertNotContains(self.client.get(reverse("goals:list")), "Walk more")
+        self.assertNotContains(self.client.get(reverse("vision:setup-vision")), "Walk more")
 
     def test_remove_needs_a_post(self):
-        goal = self.make_goal()
-        self.assertEqual(self.client.get(reverse("goals:remove", args=[goal.pk])).status_code, 405)
-
-    def test_removed_goals_cannot_be_edited(self):
-        goal = self.make_goal()
-        services.archive_goal(goal)
-        self.assertEqual(self.client.get(reverse("goals:edit", args=[goal.pk])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("goals:remove", args=[self.make_goal().pk])).status_code, 405)
 
     def test_unknown_goal_is_404(self):
-        self.assertEqual(self.client.get(reverse("goals:detail", args=[999]), **HX).status_code, 404)
+        self.assertEqual(self.card(type("G", (), {"pk": 999})()).status_code, 404)
 
 
 class SummaryTests(GoalTestCase):
@@ -292,7 +245,6 @@ class StatusAndUpdateTests(GoalTestCase):
         self.assertEqual(goal.status, "paused")
         self.assertEqual(goal.status_changes.count(), 2)
         self.assertContains(response, "Status set to Paused")
-        self.assertContains(response, 'aria-expanded="true"')
 
     def test_same_status_adds_no_history(self):  # R9
         goal = self.make_goal()

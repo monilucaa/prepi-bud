@@ -15,14 +15,13 @@ Requirement numbers refer to `intent/spec.md`.
 | Welcome 3 (`Welcome3Open`) | Everything in one place, safety statement | R1, R2 |
 | Identity (`Identity`) | Write the identity statement | R3 |
 | Life vision (`Vision`) | Areas of life: describe, rename, remove, add | R4, R5, R6 |
-| Goals (`Goals`) | Goals grouped by area; each opens in place with description, target, status, updates and history; pencil, trash | R7, R9, R10, R12 |
-| Add a goal (`AddGoal`) | Area, name, the state you want to reach, number or state, optional target date (empty means ongoing) | R7, R8 |
+| Vision (`Vision`, `MyVision`) | Each area opens to its description and, below it, its goals with a quick "Add a goal" name field; goals link to their screen | R5, R7, R12 |
 | Habits (`Habits`) | Habit list, adopt, pause, resume, done, "?" evidence | R14 to R20, R28, R33 |
 | Create a habit (`CreateHabit`) | Own habit linked to one goal | R14, R15 |
 | Habit details (`HabitDetails`) | Edit a habit, change status | R15, R28, R33 |
 | Today's plan (`Today`) | Daily habits, weekly section, gratitude, past days, "Done for today" | R21 to R25, R28, R34 |
 | My vision (`MyVision`) | Identity, areas and their goals, earlier versions | R3 to R7 |
-| Edit goal (`EditGoal`) | Same form as Add a goal, filled in, with Save and Cancel | R7, R8 |
+| Goal (`EditGoal`) | Area, name, the state you want to reach, number or state, optional target date (empty means ongoing), status, updates and history; trash to remove | R7, R8, R9, R10 |
 
 The main menu (Today, My vision, Habits, Progress) is on every in-app screen and absent during setup (R32).
 
@@ -48,7 +47,7 @@ The main menu (Today, My vision, Habits, Progress) is on every in-app screen and
 
 ## Not designed yet
 
-- Edit and remove for habits as actions on their screens (R15). Goals are done: each goal opens in place on the Goals screen, with pencil and trash, and edit uses `EditGoal`.
+- Edit and remove for habits as actions on their screens (R15). Goals are done: they are added by name under their area on the vision screen, and each opens on its own screen (`EditGoal`).
 - Add, rename and remove areas of life on My vision (R4). Life vision already has it.
 - Edit or remove a single gratitude entry (R22).
 - Cancel for a habit (R33).

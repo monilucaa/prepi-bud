@@ -5,12 +5,9 @@
   <h1>My vision</h1>
   {% include "vision/_identity_card.html" with editing=False %}
   <div id="areas" class="areas">
-    {% for card in cards %}{% include "vision/_area.html" with dimension=card.dimension description=card.description mode="closed" %}{% endfor %}
+    {% for card in cards %}{% include "vision/_area.html" with dimension=card.dimension description=card.description mode=card.mode %}{% endfor %}
   </div>
   {% include "vision/_add.html" with adding=False %}
-  <a class="goals-link" href="{% url 'goals:list' %}"><span>All goals</span>
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  </a>
 </main>
 {% include "_menu.html" with active="vision" %}
 {% endblock %}

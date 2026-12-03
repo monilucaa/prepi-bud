@@ -101,8 +101,8 @@ class SetupPagesTests(TestCase):
         response = self.client.get(reverse("vision:setup-vision"))
         self.assertContains(response, "Skip for now")
         self.assertContains(response, "even if rough")
-        # Skipping goes the same way as Continue: to the goals step, nothing written.
-        self.assertContains(response, f'href="{reverse("goals:list")}" class="btn-text skip"')
+        # Skipping finishes setup the same way as Continue; nothing is written.
+        self.assertContains(response, reverse("onboarding:finish"))
         self.assertEqual(services.current_description(self.user_area()), "")
 
     def user_area(self):
@@ -197,7 +197,6 @@ class MyVisionTests(TestCase):
         for name in services.DEFAULT_DIMENSIONS:
             self.assertContains(response, name)
         self.assertNotContains(response, "<textarea")
-        self.assertContains(response, reverse("goals:list"))  # link to all goals
 
     def test_identity_can_be_edited_in_place(self):  # R3, R6
         hx = {"HTTP_HX_REQUEST": "true"}
@@ -219,7 +218,8 @@ class MyVisionTests(TestCase):
         goal = create_goal(dimension=area, title="Walk more")
         response = self.client.get(reverse("vision:area", args=[area.pk]) + "?open=1")
         self.assertContains(response, "Walk more")
-        self.assertContains(response, f'{reverse("goals:list")}?open={goal.pk}')
+        self.assertContains(response, reverse("goals:detail", args=[goal.pk]))
+        self.assertContains(response, 'name="title"')  # quick add under the area
 
     def test_removed_goals_are_not_listed(self):  # R7
         from goals.services import archive_goal, create_goal

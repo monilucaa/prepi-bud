@@ -56,6 +56,14 @@ def create_goal(**fields):
     return goal
 
 
+def add_goal(dimension, title):
+    """Add a goal to an area with just a name: a state goal, no description, no date, so it is ongoing (R7, R8)."""
+    title = (title or "").strip()
+    if not title:
+        raise ValueError("Please give the goal a name.")
+    return create_goal(dimension=dimension, title=title, kind=Goal.STATE)
+
+
 def set_status(goal, status):
     """Change a goal's status and remember when (R9). Returns False if nothing changed."""
     if status not in dict(Goal.STATUS_CHOICES):

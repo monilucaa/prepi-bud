@@ -66,7 +66,11 @@ class MenuAndTodayTests(TestCase):
             self.assertRegex(response.content.decode(), rf'aria-current="page">\s*<svg[^>]*>.*?</svg>{label}</a>')
 
     def test_goals_sit_under_my_vision_in_the_menu(self):  # R32
-        self.assertRegex(self.client.get(reverse("goals:list")).content.decode(), r'aria-current="page">\s*<svg[^>]*>.*?</svg>My vision</a>')
+        from goals.services import create_goal
+        from vision.services import active_dimensions, ensure_default_dimensions
+        ensure_default_dimensions(get_default_user())
+        goal = create_goal(dimension=active_dimensions(get_default_user()).first(), title="Walk more")
+        self.assertRegex(self.client.get(reverse("goals:detail", args=[goal.pk])).content.decode(), r'aria-current="page">\s*<svg[^>]*>.*?</svg>My vision</a>')
 
     def test_no_menu_during_setup(self):  # R32
         from core.models import User
