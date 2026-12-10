@@ -15,9 +15,6 @@ A friendly planner for your whole-life routine, from your life vision to goals a
 ## Rules
 - Any model change updates `docs/data-model.mmd` in the same commit.
 - Removing means archiving (`archived_at`). Never hard-delete user content.
-- Predefined habits and their evidence live in the database (templates), not in code.
-- Vocabulary: a habit is one repeating behaviour. A protocol is a named set of habits (not in the MVP).
-- Safety: general lifestyle guidance, not medical advice. No pre-filled numeric body targets. Adults only.
 - Work on a branch, small commits, tests with each feature. Open a PR only when something works.
 
 ## Commands
