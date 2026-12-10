@@ -338,6 +338,12 @@ a.link { color: var(--primary); font-weight: 700; text-decoration: none; }
 .identity-box { padding: 0 8px 0 16px; border-radius: 16px; border-color: var(--border); }
 .area-body.flush { padding-left: 0; padding-right: 8px; }
 .area-goals { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 12px; }
+.goal-row { display: flex; align-items: center; gap: 0; }
+.goal-row .goal-link { flex: 1; min-width: 0; margin-right: 4px; }
+.goal-row .goal-link-title { overflow-wrap: anywhere; }
+.add-goal { display: flex; align-items: center; gap: 8px; }
+.add-goal-input { flex: 1; min-width: 0; }
+.add-goal .icon-add { flex: none; }
 .goal-link {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 12px;
   border-radius: 12px; background: var(--pink-light); font-size: 14px; font-weight: 700; color: var(--ink); text-decoration: none;

@@ -334,3 +334,12 @@ class MigrationTests(TestCase):
 
         migration.merge_state_text_into_description(FakeApps(), None)
         self.assertEqual([r.description for r in rows], ["Calm", "Run\n\nBe fit", "Same", "Only description"])
+
+
+class AreaGoalRowTests(GoalTestCase):
+    def test_each_goal_has_edit_and_remove_and_add_is_an_icon(self):
+        goal = self.make_goal()
+        response = self.client.get(reverse("vision:setup-vision") + f"?open={self.area.pk}")
+        self.assertContains(response, f'aria-label="Edit goal {goal.title}"')
+        self.assertContains(response, reverse("goals:detail", args=[goal.pk]) + "?remove=1")
+        self.assertContains(response, 'class="icon-add" aria-label="Add goal"')
