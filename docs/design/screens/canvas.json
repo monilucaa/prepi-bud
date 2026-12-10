@@ -105,6 +105,14 @@
       "w": 390,
       "x": 940,
       "y": 2871
+    },
+    "EditGoal.dc.html": {
+      "h": 1000,
+      "is_interactive": true,
+      "title": "Edit goal",
+      "w": 390,
+      "x": 1410,
+      "y": 2871
     }
   },
   "createdOnFiles": {
@@ -154,7 +162,8 @@
     "HabitDetails.dc.html",
     "Today.dc.html",
     "MyVision.dc.html",
-    "GoalDetails.dc.html"
+    "GoalDetails.dc.html",
+    "EditGoal.dc.html"
   ],
   "pages": [],
   "title": "PrepiBud screens"

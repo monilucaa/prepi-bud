@@ -101,8 +101,8 @@ class SetupPagesTests(TestCase):
         response = self.client.get(reverse("vision:setup-vision"))
         self.assertContains(response, "Skip for now")
         self.assertContains(response, "even if rough")
-        # Skipping goes the same way as Continue: nothing has to be written.
-        self.client.post(reverse("onboarding:finish"))
+        # Skipping goes the same way as Continue: to the goals step, nothing written.
+        self.assertContains(response, f'href="{reverse("goals:list")}" class="btn-text skip"')
         self.assertEqual(services.current_description(self.user_area()), "")
 
     def user_area(self):

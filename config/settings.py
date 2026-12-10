@@ -14,6 +14,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "core",
     "vision",
+    "goals",
     "onboarding",
 ]
 
@@ -52,7 +53,7 @@ DATABASES = {
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 LANGUAGE_CODE = "en"
-TIME_ZONE = "UTC"
+TIME_ZONE = "Asia/Makassar"  # dates shown to the user follow their own clock
 USE_I18N = False
 USE_TZ = True
 

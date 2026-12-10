@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ goal.title }} | PrepiBud{% endblock %}
+{% block content %}
+<main class="screen">
+  {% url 'goals:list' as back %}{% include "_back.html" with url=back %}
+  <div class="detail-head">
+    <div>
+      <h1>{{ goal.title }}</h1>
+      <p class="muted">{{ goal.dimension.name }}</p>
+    </div>
+    <div class="head-icons">
+      <a class="icon-btn" href="{% url 'goals:edit' goal.pk %}" aria-label="Edit goal">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a class="icon-btn" href="{% url 'goals:detail' goal.pk %}?remove=1" aria-label="Remove goal">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 11v5M14 11v5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+  {% if removing %}
+  <div class="confirm" role="alertdialog" aria-label="Remove goal">
+    <p class="ink">Remove this goal? Its habits leave Today's plan. Your history is kept.</p>
+    <form method="post" action="{% url 'goals:remove' goal.pk %}" class="row-end">
+      {% csrf_token %}
+      <a class="btn-text btn-sm" href="{% url 'goals:detail' goal.pk %}">Cancel</a>
+      <button type="submit" class="btn-primary btn-sm">Remove</button>
+    </form>
+  </div>
+  {% endif %}
+  <form method="post" action="{% url 'goals:status' goal.pk %}" class="status-row">
+    {% csrf_token %}
+    <label class="field-label" for="goal-status">Status</label>
+    <select id="goal-status" name="status" class="field status-select" onchange="this.form.requestSubmit()">
+      {% for value, label in statuses %}<option value="{{ value }}" {% if goal.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <noscript><button type="submit" class="btn-text btn-sm">Save</button></noscript>
+  </form>
+  {% if goal.description %}
+  <div class="detail-block"><span class="field-label">About this goal</span><p class="ink">{{ goal.description }}</p></div>
+  {% endif %}
+  <div class="detail-block">
+    <span class="field-label">How you will know</span>
+    <p class="ink">{{ goal.target_summary }}</p>
+  </div>
+  <form method="post" action="{% url 'goals:update' goal.pk %}" class="update-form">
+    {% csrf_token %}
+    <label class="field-label" for="goal-note">Log an update</label>
+    <textarea id="goal-note" name="note" rows="2" class="field" placeholder="What happened?">{{ note }}</textarea>
+    {% if update_error %}<p class="error" role="alert">{{ update_error }}</p>{% endif %}
+    <div class="update-actions">
+      {% if goal.kind == "measurable" %}
+      <label class="visually-hidden" for="goal-value">Current value in {{ goal.unit }}</label>
+      <input id="goal-value" name="current_value" type="text" inputmode="decimal" class="field value-field" placeholder="Now: {{ goal.unit }}" value="{{ current_value }}" autocomplete="off">
+      {% endif %}
+      <button type="submit" class="btn-primary btn-sm btn-tall">Add update</button>
+    </div>
+  </form>
+  <div class="detail-block history">
+    <span class="field-label">History</span>
+    {% for item in history %}
+      {% if item.long %}
+      <details class="history-item">
+        <summary>
+          <span class="h-date">{{ item.date|date:"j M" }}</span>
+          <span class="h-text clamp">{{ item.text }}</span>
+          <svg class="h-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+      </details>
+      {% else %}
+      <div class="history-item">
+        <div class="h-row"><span class="h-date">{{ item.date|date:"j M" }}</span><span class="h-text{% if item.kind == 'status' %} is-status{% endif %}">{{ item.text }}</span></div>
+      </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</main>
+{% endblock %}

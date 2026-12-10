@@ -19,20 +19,35 @@ button,textarea{font-family:inherit}
 <a href="MyVision.dc.html" data-back="true" style="display: flex; align-items: center; gap: 4px; min-height: 44px; font-size: 14px; font-weight: 700; color: #6B4A4A">
 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 4l-4 4 4 4" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 Back</a>
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px">
 <div style="display: flex; flex-direction: column; gap: 4px">
 <h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; color: #3A1A1A">Keep or improve strength</h1>
 <span style="font-size: 14px; font-weight: 500; color: #6B4A4A">Physical health and energy</span>
 </div>
-<div style="display: flex; flex-direction: column; gap: 8px">
-<span style="font-size: 14px; font-weight: 600; color: #3A1A1A">Status</span>
-<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<div style="flex: none; display: flex; gap: 0">
+<a href="EditGoal.dc.html" aria-label="Edit goal" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+<button type="button" onClick="{{askRemove}}" aria-label="Remove goal" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; background: transparent; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 11v5M14 11v5" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+</div>
+</div>
+<sc-if value="{{removing}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 16px; background: #FFF0F7; border: 2px solid #FF8DBD">
+<span style="font-size: 14px; font-weight: 600; line-height: 1.5; color: #3A1A1A">Remove this goal? Its habits leave Today's plan. Your history is kept.</span>
+<div style="display: flex; gap: 12px">
+<button type="button" onClick="{{cancelRemove}}" style="flex: 1; min-height: 44px; border-radius: 22px; border: 2px solid #EADFE4; background: #FFFFFF; color: #3A1A1A; font-size: 14px; font-weight: 700; cursor: pointer">Cancel</button>
+<a href="Goals.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 22px; background: #B20008; color: #FFFFFF; font-size: 14px; font-weight: 700">Remove</a>
+</div>
+</div>
+</sc-if>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<label for="gstatus" style="font-size: 14px; font-weight: 600; color: #3A1A1A">Status</label>
+<select id="gstatus" onChange="{{onStatus}}" style="box-sizing: border-box; min-width: 160px; height: 44px; padding: 0 12px; border-radius: 22px; border: 2px solid #EADFE4; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #3A1A1A">
 <sc-for list="{{statuses}}" as="s" hint-placeholder-count="5">
-<button type="button" onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" style="min-height: 36px; padding: 0 14px; border-radius: 18px; border: 2px solid {{s.border}}; background: {{s.bg}}; color: {{s.color}}; font-size: 13px; font-weight: 700; cursor: pointer">{{s.label}}</button>
+<option value="{{s.key}}" selected="{{s.selected}}">{{s.label}}</option>
 </sc-for>
+</select>
 </div>
-</div>
-<a href="HabitDetails.dc.html" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 8px 16px; border-radius: 16px; background: #FFFFFF; border: 2px solid #EADFE4">
-<span style="display: flex; flex-direction: column"><span style="font-size: 12px; font-weight: 600; color: #6B4A4A">Habit for this goal</span><span style="font-size: 14px; font-weight: 700; color: #3A1A1A">Strength training</span></span>
+<a href="HabitDetails.dc.html" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 16px; border-radius: 16px; background: #FFFFFF; border: 2px solid #EADFE4">
+<span style="font-size: 14px; font-weight: 700; color: #3A1A1A">Strength training</span>
 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4l4 4-4 4" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 </a>
 <div style="display: flex; flex-direction: column; gap: 8px">
@@ -43,10 +58,11 @@ Back</a>
 <div style="display: flex; flex-direction: column; gap: 8px">
 <span style="font-size: 14px; font-weight: 600; color: #3A1A1A">History</span>
 <sc-for list="{{history}}" as="h" hint-placeholder-count="3">
-<div style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #FFFFFF; border: 2px solid #EADFE4">
+<button type="button" onClick="{{h.toggle}}" aria-expanded="{{h.expanded}}" style="display: flex; align-items: flex-start; gap: 12px; width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; background: #FFFFFF; border: 2px solid #EADFE4; text-align: left; font-family: inherit; cursor: {{h.cursor}}">
 <span style="flex: none; min-width: 48px; font-size: 12px; font-weight: 700; line-height: 1.6; color: #6B4A4A">{{h.date}}</span>
-<span style="font-size: 14px; font-weight: {{h.weight}}; line-height: 1.5; color: {{h.color}}">{{h.text}}</span>
-</div>
+<span style="flex: 1; min-width: 0; font-size: 14px; font-weight: {{h.weight}}; line-height: 1.5; color: {{h.color}}; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: {{h.lines}}; overflow: hidden">{{h.text}}</span>
+<span style="flex: none; display: {{h.chevron}}; align-items: center; height: 21px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="{{h.arrow}}" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+</button>
 </sc-for>
 </div>
 <nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: 88px; box-sizing: border-box; padding: 8px 16px 24px; display: flex; justify-content: space-around; background: #FFFFFF; border-top: 2px solid #EADFE4">
@@ -94,43 +110,51 @@ constructor(props) {
 super(props);
 this.state = {
 status: 'new',
+removing: false,
 note: '',
+open: {},
 history: [
-{ date: '17 Nov', text: 'Did my first session at the gym.', kind: 'update' },
-{ date: '16 Nov', text: 'Status set to New', kind: 'status' }
+{ id: 3, date: '19 Nov', text: 'Second session done. I started with the leg press and the rowing machine, then finished with some stretching. My knees felt fine, but I should ask the trainer about my squat form next time, and also find out whether three sessions a week is realistic with my work schedule.', kind: 'update' },
+{ id: 2, date: '17 Nov', text: 'Did my first session at the gym.', kind: 'update' },
+{ id: 1, date: '16 Nov', text: 'Status set to New', kind: 'status' }
 ]
 };
 }
 renderVals() {
 const labels = { new: 'New', progress: 'In progress', achieved: 'Achieved', paused: 'Paused', dropped: 'Dropped' };
-const statuses = Object.keys(labels).map((key) => {
-const on = this.state.status === key;
+const statuses = Object.keys(labels).map((key) => ({ key, label: labels[key], selected: this.state.status === key }));
+const history = this.state.history.map((h) => {
+const long = h.text.length > 70;
+const open = !!this.state.open[h.id];
 return {
-label: labels[key],
-pressed: on ? 'true' : 'false',
-bg: on ? '#B20008' : '#FFFFFF',
-border: on ? '#B20008' : '#EADFE4',
-color: on ? '#FFFFFF' : '#3A1A1A',
-pick: () => {
-if (on) return;
-this.setState({ status: key, history: [{ date: '18 Nov', text: 'Status set to ' + labels[key], kind: 'status' }].concat(this.state.history) });
-}
-};
-});
-const history = this.state.history.map((h) => ({
 date: h.date,
 text: h.text,
 weight: h.kind === 'status' ? '600' : '500',
-color: h.kind === 'status' ? '#6B4A4A' : '#3A1A1A'
-}));
+color: h.kind === 'status' ? '#6B4A4A' : '#3A1A1A',
+lines: long && !open ? '2' : '20',
+chevron: long ? 'flex' : 'none',
+arrow: open ? 'M4 10l4-4 4 4' : 'M4 6l4 4 4-4',
+expanded: long ? (open ? 'true' : 'false') : undefined,
+cursor: long ? 'pointer' : 'default',
+toggle: () => { if (long) this.setState({ open: Object.assign({}, this.state.open, { [h.id]: !open }) }); }
+};
+});
 return {
+removing: this.state.removing,
+askRemove: () => this.setState({ removing: true }),
+cancelRemove: () => this.setState({ removing: false }),
 statuses,
+onStatus: (e) => {
+const key = e.target.value;
+if (key === this.state.status) return;
+this.setState({ status: key, history: [{ id: Date.now(), date: '18 Nov', text: 'Status set to ' + labels[key], kind: 'status' }].concat(this.state.history) });
+},
 note: this.state.note,
 onNote: (e) => this.setState({ note: e.target.value }),
 addUpdate: () => {
 const t = this.state.note.trim();
 if (!t) return;
-this.setState({ note: '', history: [{ date: '18 Nov', text: t, kind: 'update' }].concat(this.state.history) });
+this.setState({ note: '', history: [{ id: Date.now(), date: '18 Nov', text: t, kind: 'update' }].concat(this.state.history) });
 },
 history
 };
