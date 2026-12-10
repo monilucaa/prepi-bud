@@ -30,7 +30,7 @@
   <div class="area-goals">
     <span class="group-title">Goals for this area</span>
     {% for goal in dimension.active_goals %}
-    <div class="goal-row">
+    <div class="goal-item">
       <a class="goal-link" href="{% url 'goals:detail' goal.pk %}">
         <span class="goal-link-title">{{ goal.title }}</span>
         {% if goal.status != "new" %}<span class="badge">{{ goal.get_status_display }}</span>{% endif %}
