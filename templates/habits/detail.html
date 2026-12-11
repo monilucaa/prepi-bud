@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ habit.name }} | PrepiBud{% endblock %}
+{% block content %}
+<main class="screen{% if has_menu %} has-menu{% endif %}">
+  {% include "_back.html" with url=back_url %}
+  <div class="detail-head">
+    <h1>{{ habit.name }}</h1>
+    <a class="icon-btn head-icon" href="{% url 'habits:detail' habit.pk %}?remove=1" aria-label="Remove habit">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </div>
+  {% if removing %}
+  <div class="confirm" role="alertdialog" aria-label="Remove habit">
+    <p class="ink">Remove this habit? Its history is kept.</p>
+    <form method="post" action="{% url 'habits:remove' habit.pk %}" class="row-end">
+      {% csrf_token %}
+      <a class="btn-text btn-sm" href="{% url 'habits:detail' habit.pk %}">Keep it</a>
+      <button type="submit" class="btn-primary btn-sm">Remove</button>
+    </form>
+  </div>
+  {% endif %}
+  <div class="status-line">
+    <span class="pill-status status-{{ habit.status }}">{{ habit.get_status_display }}</span>
+    <div class="habit-actions">
+      {% for value, label in statuses %}{% if value != habit.status %}
+      <form method="post" action="{% url 'habits:status' habit.pk %}">{% csrf_token %}<input type="hidden" name="status" value="{{ value }}">
+        <button type="submit" class="btn-outline{% if value == 'done' %} btn-green{% endif %}">{% if value == "active" %}{% if habit.status == "paused" %}Resume{% else %}Restart{% endif %}{% elif value == "paused" %}Pause{% elif value == "done" %}Done{% else %}Stop{% endif %}</button></form>
+      {% endif %}{% endfor %}
+    </div>
+  </div>
+  {% if habit.goal %}<a class="goal-link" href="{% url 'goals:detail' habit.goal.pk %}"><span class="goal-link-title">Goal: {{ habit.goal.title }}</span></a>{% endif %}
+  <a class="link" href="{% url 'vision:my-vision' %}">See your identity and vision</a>
+  {% if evidence %}
+  <details class="why-details"><summary>Why it matters</summary>
+    <div class="why-panel">
+      {% for e in evidence %}<p>{% if e.url %}<a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.title }}</a>: {% else %}<strong>{{ e.title }}:</strong> {% endif %}{{ e.summary }}{% if e.limitation %} <span class="limit">Limits: {{ e.limitation }}</span>{% endif %}</p>{% endfor %}
+    </div>
+  </details>
+  {% endif %}
+  <form method="post" class="goal-form">
+    {% include "habits/_fields.html" %}
+    <div class="actions">
+      <button type="submit" class="btn-primary">{{ submit }}</button>
+      <a class="btn-text skip" href="{{ back_url }}">Cancel</a>
+    </div>
+  </form>
+  <div class="history">
+    <span class="field-label">History</span>
+    {% for item in history %}<div class="history-item"><div class="h-row"><span class="h-date">{{ item.date|date:"j M" }}</span><span class="h-text">{{ item.text }}</span></div></div>{% endfor %}
+  </div>
+</main>
+{% if has_menu %}{% include "_menu.html" with active="habits" %}{% endif %}
+{% endblock %}

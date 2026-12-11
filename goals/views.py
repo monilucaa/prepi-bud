@@ -54,6 +54,7 @@ def _goal_context(goal, user, **extra):
         "back_url": _vision_url(user, goal.dimension),
         "statuses": Goal.STATUS_CHOICES,
         "history": services.history(goal),
+        "habits": goal.habits.filter(archived_at__isnull=True),
         **extra,
     }
 

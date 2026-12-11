@@ -1,0 +1,90 @@
+from django.db import models
+
+from core.models import TimeStamped, User
+from goals.models import Goal
+
+
+class Priority:
+    """P0 matters most, P2 is nice to have (R14)."""
+
+    MUST = "must"
+    GOOD = "good"
+    NICE = "nice"
+    CHOICES = [(MUST, "P0"), (GOOD, "P1"), (NICE, "P2")]
+
+
+class Frequency:
+    DAILY = "daily"
+    WEEKLY = "weekly"
+    CHOICES = [(DAILY, "Daily"), (WEEKLY, "Weekly")]
+
+
+class HabitTemplate(TimeStamped):
+    """A predefined habit, stored as a record rather than in the code (R15)."""
+
+    key = models.SlugField(unique=True)
+    name = models.CharField(max_length=120)
+    description = models.TextField(blank=True)
+    priority = models.CharField(max_length=8, choices=Priority.CHOICES, default=Priority.GOOD)
+    frequency = models.CharField(max_length=8, choices=Frequency.CHOICES, default=Frequency.DAILY)
+    target = models.PositiveSmallIntegerField(default=3, help_text="Times a week when the habit is weekly.")
+    sample_goal_title = models.CharField(max_length=200, blank=True)
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "id"]
+
+    def __str__(self):
+        return self.name
+
+
+class HabitEvidence(TimeStamped):
+    """Why a predefined habit matters: a source, what it says and what it cannot tell us (R17 to R19)."""
+
+    template = models.ForeignKey(HabitTemplate, on_delete=models.CASCADE, related_name="evidence")
+    position = models.PositiveSmallIntegerField(default=0)
+    title = models.CharField(max_length=200)
+    url = models.URLField(blank=True)
+    summary = models.TextField()
+    limitation = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["position", "id"]
+
+
+class Habit(TimeStamped):
+    """One thing the user repeats (R14, R15). A goal is optional. Removing a habit archives it (R29)."""
+
+    ACTIVE = "active"
+    PAUSED = "paused"
+    DONE = "done"
+    CANCELLED = "cancelled"
+    STATUS_CHOICES = [(ACTIVE, "Active"), (PAUSED, "Paused"), (DONE, "Done"), (CANCELLED, "Cancelled")]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="habits")
+    goal = models.ForeignKey(Goal, null=True, blank=True, on_delete=models.SET_NULL, related_name="habits")
+    template = models.ForeignKey(HabitTemplate, null=True, blank=True, on_delete=models.SET_NULL, related_name="habits")
+    name = models.CharField(max_length=120)
+    description = models.TextField(blank=True)
+    priority = models.CharField(max_length=8, choices=Priority.CHOICES, default=Priority.GOOD)
+    frequency = models.CharField(max_length=8, choices=Frequency.CHOICES, default=Frequency.DAILY)
+    times_per_week = models.PositiveSmallIntegerField(default=3)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=ACTIVE)
+    archived_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
+
+    @property
+    def target_text(self):
+        return "Every day" if self.frequency == Frequency.DAILY else f"{self.times_per_week} times a week"
+
+
+class HabitStatusChange(TimeStamped):
+    """Each status change is saved with its date, and the history stays (R33)."""
+
+    habit = models.ForeignKey(Habit, on_delete=models.CASCADE, related_name="status_changes")
+    status = models.CharField(max_length=10, choices=Habit.STATUS_CHOICES)
+
+    class Meta:
+        ordering = ["created_at", "id"]

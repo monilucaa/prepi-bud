@@ -35,14 +35,6 @@ def today(request):
     )
 
 
-def habits(request):
-    """Placeholder until the habits screens are built (Job 3)."""
-    return render(request, "core/placeholder.html", {
-        "active": "habits", "title": "Habits",
-        "text": "Your habits will live here: the daily and weekly things that move you towards your goals. They come in the next step of the build.",
-    })
-
-
 def progress(request):
     """Progress is a placeholder until version 2 (R32)."""
     return render(request, "core/placeholder.html", {

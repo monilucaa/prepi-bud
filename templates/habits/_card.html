@@ -1,0 +1,58 @@
+{% load habit_tags %}
+<div class="habit-card status-{{ item.status }}" id="habit-{{ item.key }}">
+  <div class="habit-head">
+    <div class="habit-title">
+      {% if item.habit %}<a class="habit-name" href="{% url 'habits:detail' item.habit.pk %}">{{ item.name }}</a>{% else %}<span class="habit-name">{{ item.name }}</span>{% endif %}
+      {% if item.goal %}<a class="habit-goal" href="{% url 'goals:detail' item.goal.pk %}"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="Goal"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>{{ item.goal.title }}</a>{% endif %}
+    </div>
+    <div class="habit-meta">
+      {% if item.evidence %}<button type="button" class="why-btn" aria-expanded="false" aria-controls="why-{{ item.key }}" aria-label="Why it matters"
+        hx-on:click="const p=document.getElementById('why-{{ item.key }}'); p.hidden=!p.hidden; this.setAttribute('aria-expanded', String(!p.hidden))">?</button>{% endif %}
+      <span class="prio prio-{{ item.priority }}">{{ item.priority|priority_code }}</span>
+    </div>
+  </div>
+  {% if item.evidence %}
+  <div class="why-panel" id="why-{{ item.key }}" hidden>
+    {% for e in item.evidence %}
+    <p>{% if e.url %}<a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.title }}</a>: {% else %}<strong>{{ e.title }}:</strong> {% endif %}{{ e.summary }}{% if e.limitation %} <span class="limit">Limits: {{ e.limitation }}</span>{% endif %}</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if item.description %}<p class="habit-desc">{{ item.description }}</p>{% endif %}
+
+  {% if item.habit %}
+  <form class="habit-freq" hx-post="{% url 'habits:frequency' item.habit.pk %}" hx-trigger="change" hx-target="#habit-{{ item.key }}" hx-swap="outerHTML">
+  {% else %}
+  <form class="habit-freq" hx-post="{% url 'habits:adopt' item.template.pk %}" hx-target="#habit-{{ item.key }}" hx-swap="outerHTML">
+  {% endif %}
+    <div class="segmented segmented-sm" role="radiogroup" aria-label="Frequency">
+      <input type="radio" id="freq-{{ item.key }}-daily" name="frequency" value="daily" {% if item.frequency == "daily" %}checked{% endif %}>
+      <label for="freq-{{ item.key }}-daily">Daily</label>
+      <input type="radio" id="freq-{{ item.key }}-weekly" name="frequency" value="weekly" {% if item.frequency == "weekly" %}checked{% endif %}>
+      <label for="freq-{{ item.key }}-weekly">Weekly</label>
+    </div>
+    <span class="habit-target">{% if item.frequency == "daily" %}Every day{% else %}{{ item.times_per_week }} times a week{% endif %}</span>
+    {% if not item.habit %}<span class="spacer-x"></span><button type="submit" class="btn-primary btn-sm">Adopt</button>{% endif %}
+  </form>
+
+  {% if item.habit %}
+  <div class="habit-actions">
+    {% url 'habits:status' item.habit.pk as status_url %}
+    {% if item.status == "active" %}
+      <button type="button" class="btn-outline" hx-post="{{ status_url }}" hx-vals='{"status": "paused"}' hx-target="#habit-{{ item.key }}" hx-swap="outerHTML">Pause</button>
+      <button type="button" class="btn-outline btn-green" hx-post="{{ status_url }}" hx-vals='{"status": "done"}' hx-target="#habit-{{ item.key }}" hx-swap="outerHTML">Done</button>
+    {% elif item.status == "paused" %}
+      <button type="button" class="btn-primary btn-sm" hx-post="{{ status_url }}" hx-vals='{"status": "active"}' hx-target="#habit-{{ item.key }}" hx-swap="outerHTML">Resume</button>
+      <button type="button" class="btn-outline btn-green" hx-post="{{ status_url }}" hx-vals='{"status": "done"}' hx-target="#habit-{{ item.key }}" hx-swap="outerHTML">Done</button>
+    {% elif item.status == "done" %}
+      <span class="pill-done">Done</span>
+      <button type="button" class="btn-text btn-sm" hx-post="{{ status_url }}" hx-vals='{"status": "active"}' hx-target="#habit-{{ item.key }}" hx-swap="outerHTML">Undo</button>
+    {% else %}
+      <span class="pill-muted">Cancelled</span>
+      <button type="button" class="btn-text btn-sm" hx-post="{{ status_url }}" hx-vals='{"status": "active"}' hx-target="#habit-{{ item.key }}" hx-swap="outerHTML">Restart</button>
+    {% endif %}
+    <span class="spacer-x"></span>
+    {% if item.status == "active" or item.status == "paused" %}<span class="habit-status">{{ item.habit.get_status_display }}</span>{% endif %}
+  </div>
+  {% endif %}
+</div>

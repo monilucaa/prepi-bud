@@ -11,12 +11,9 @@
   </div>
   {% include "vision/_add.html" with adding=False %}
   <div class="spacer"></div>
-  <form method="post" action="{% url 'onboarding:finish' %}">
-    {% csrf_token %}
-    <div class="actions">
-      <button type="submit" class="btn-primary">Continue</button>
-      <button type="submit" class="btn-text skip">Skip for now</button>
-    </div>
-  </form>
+  <div class="actions">
+    <a class="btn-primary" href="{% url 'habits:setup' %}">Continue</a>
+    <a class="btn-text skip" href="{% url 'habits:setup' %}">Skip for now</a>
+  </div>
 </main>
 {% endblock %}

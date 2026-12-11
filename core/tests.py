@@ -57,10 +57,10 @@ class MenuAndTodayTests(TestCase):
         self.assertContains(self.client.get(reverse("core:today")), "No habits for today yet")
 
     def test_the_menu_has_four_places_and_marks_the_current_one(self):  # R32
-        for name, label in [("core:today", "Today"), ("vision:my-vision", "My vision"), ("core:habits", "Habits"), ("core:progress", "Progress")]:
+        for name, label in [("core:today", "Today"), ("vision:my-vision", "My vision"), ("habits:list", "Habits"), ("core:progress", "Progress")]:
             response = self.client.get(reverse(name))
             self.assertContains(response, 'aria-label="Main"')
-            for url in [reverse("core:today"), reverse("vision:my-vision"), reverse("core:habits"), reverse("core:progress")]:
+            for url in [reverse("core:today"), reverse("vision:my-vision"), reverse("habits:list"), reverse("core:progress")]:
                 self.assertContains(response, f'href="{url}"')
             self.assertContains(response, f'aria-current="page">')
             self.assertRegex(response.content.decode(), rf'aria-current="page">\s*<svg[^>]*>.*?</svg>{label}</a>')

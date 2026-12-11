@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Habits | PrepiBud{% endblock %}
+{% block content %}
+<main class="screen{% if has_menu %} has-menu{% else %} setup{% endif %}">
+  {% if setup %}
+  {% include "_back.html" with url=back_url %}
+  <div class="dots dots-top" aria-hidden="true"><span class="dot"></span><span class="dot"></span><span class="dot is-active"></span></div>
+  {% endif %}
+  <h1>Small actions, big difference</h1>
+  <p>A habit is one thing you repeat. Link it to a goal if that helps. Adopt the ones that fit, pause them when life gets busy.</p>
+  <div class="habit-list">
+    {% for item in items %}{% include "habits/_card.html" %}{% endfor %}
+    <a class="icon-add" href="{% url 'habits:new' %}" aria-label="Create your own habit">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </a>
+  </div>
+  {% if setup %}
+  <div class="spacer"></div>
+  <form method="post" action="{% url 'onboarding:finish' %}">
+    {% csrf_token %}
+    <div class="actions">
+      <button type="submit" class="btn-primary">Continue</button>
+      <button type="submit" class="btn-text skip">Skip for now</button>
+    </div>
+  </form>
+  {% endif %}
+</main>
+{% if has_menu %}{% include "_menu.html" with active="habits" %}{% endif %}
+{% endblock %}

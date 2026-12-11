@@ -26,15 +26,15 @@ Skills applied: `product-management:write-spec`.
 - A paused, dropped or removed goal takes its habits out of Today's plan, and reactivating it brings them back (R13).
 - Filtering goals by status is not in the first version (R11).
 
-**Job 3. Habits: "As a user, I want to see, add, edit and remove the habits linked to my goals."**
+**Job 3. Habits: "As a user, I want to see, add, edit and remove the habits that make me the person I want to be, linked to a goal when that helps."**
 
-- See the habits list: each habit with its linked goal, priority (P0, P1 or P2), frequency and status (R14, R33).
-- Adopt the three predefined habits (strength training, mostly whole foods, gratefulness), which are linked to the sample goals. The must-have ones are preselected (R16 to R19).
+- See the habits list: each habit with its goal (when it has one), priority (P0, P1 or P2), frequency and status (R14, R33).
+- Adopt the three predefined habits (strength training, mostly whole foods, gratefulness), which are linked to the sample goals. Each card shows its recommended priority, and you adopt the ones that fit (R16 to R19).
 - Tap "?" on a habit to see why it matters, with the evidence and its limits (R17 to R19).
-- Create your own habit with a name, optional description, one linked goal, priority, frequency (daily or weekly) and times per week. Predefined and custom habits look and behave the same (R14, R15, R20).
+- Create your own habit with a name, optional description, an optional goal, priority, frequency (daily or weekly) and times per week. Predefined and custom habits look and behave the same (R14, R15, R20).
 - Open a habit to edit any of those details, or remove it (R15).
 - Change a habit's status: pause and resume, mark done and undo, or cancel. Each change is dated and the history stays (R33).
-- Move from a habit to its goal and your identity, and from a goal to its habits (R28).
+- Move from a habit to its goal (if any) and your identity, and from a goal to its habits (R28).
 
 **Job 4. Daily: "As a user, I want to see my habits for today so I can record my progress."**
 
@@ -82,9 +82,9 @@ Skills applied: `product-management:write-spec`.
 
 ### Habits
 
-- **R14.** A habit has a name, an optional description, exactly one linked goal, a priority (must-have, good-to-have or nice-to-have), a frequency (daily or weekly) and a target number of times per period. For a weekly habit the user sets the times per week. The suggested starting targets are 3 for strength training, 5 for mostly whole foods and 3 for gratefulness.
+- **R14.** A habit has a name, an optional description, an optional linked goal (a habit does not need a goal), a priority (must-have, good-to-have or nice-to-have), a frequency (daily or weekly) and a target number of times per period. For a weekly habit the user sets the times per week. The suggested starting targets are 3 for strength training, 5 for mostly whole foods and 3 for gratefulness.
 - **R15.** Predefined habits and their evidence are stored as records in the database, not hardcoded in the application. The user can create, view, edit and remove (archive) habits, and can pause and resume any habit (R33). Predefined and custom habits look and behave identically.
-- **R16.** Each predefined habit comes with a recommended priority, which the user can change. Habits with a must-have recommended priority are highlighted and preselected when the user adopts habits. For a custom habit, the user selects the priority.
+- **R16.** Each predefined habit comes with a recommended priority, which the user can change. Each habit card shows its priority, and the user adopts the habits that fit with one tap each. For a custom habit, the user selects the priority.
 - **R17.** **Strength training:** a predefined habit linked to *Keep or improve strength*, weekly with a target of 3. Its "why it matters" view shows the following, with the limits stated:
   - The [WHO 2020 guidelines](https://www.eurekalert.org/news-releases/515930) recommend muscle-strengthening activity at moderate or greater intensity on 2 or more days a week for adults.
   - [Momma et al., British Journal of Sports Medicine, 2022](https://www.news-medical.net/news/20220301/30-60-minutesweek-of-muscle-strengthening-activities-may-lower-mortality-risk.aspx) (a summary): a meta-analysis of 16 cohort studies linking about 30 to 60 minutes a week to a 10 to 20% lower risk of death. The studies are observational and rely on self-reported activity.
@@ -110,12 +110,12 @@ Skills applied: `product-management:write-spec`.
 
 ### Home and progress
 
-- **R24.** Today's plan shows a compact identity statement at the top on web, then the daily habits as cards, each showing its linked goal. Weekly habits sit in a collapsed "This week" section whose header summarises their progress.
+- **R24.** Today's plan shows a compact identity statement at the top on web, then the daily habits as cards, each showing its goal when it has one. Weekly habits sit in a collapsed "This week" section whose header summarises their progress.
 - **R25.** Today's plan has a small view of this week's progress and a clearly labelled "coming soon" strip. No control in it is clickable until the feature exists.
 - **R26.** When the user has no habits adopted, Today's plan shows a prompt to adopt or create a habit.
 - **R34.** Today's plan has one "Done for today" button, separate from the habit check-offs (it does not tick any habit, and ticking every habit does not press it). Pressing it closes that day, and a second press reopens it. A closed day is marked in the week strip. The same button reads "Done for the day" on a past day. Each closing is saved with its date.
 - **R27.** *(v2, not in the MVP.)* The progress view shows each habit's completions over a selectable range, defaulting to the last 4 weeks, and each goal's timeline of status changes and updates in date order.
-- **R28.** From any habit the user can reach its goal, the goal's dimension and the identity statement. From any goal the user can reach its habits.
+- **R28.** From any habit the user can reach its goal (when it has one), the goal's dimension and the identity statement. From any goal the user can reach its habits.
 
 ### Navigation
 

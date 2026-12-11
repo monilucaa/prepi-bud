@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | PrepiBud{% endblock %}
+{% block content %}
+<main class="screen{% if has_menu %} has-menu{% endif %}">
+  {% include "_back.html" with url=back_url %}
+  <h1>{{ title }}</h1>
+  <form method="post" class="goal-form">
+    {% include "habits/_fields.html" %}
+    <div class="actions">
+      <button type="submit" class="btn-primary">{{ submit }}</button>
+      <a class="btn-text skip" href="{{ back_url }}">Cancel</a>
+    </div>
+  </form>
+</main>
+{% if has_menu %}{% include "_menu.html" with active="habits" %}{% endif %}
+{% endblock %}
