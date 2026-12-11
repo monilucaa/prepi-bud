@@ -42,19 +42,31 @@ class PredefinedHabitTests(HabitTestCase):
         self.assertEqual(got["mostly-whole-foods"], ("must", "daily", 5))
         self.assertEqual(got["gratefulness"], ("good", "daily", 3))
 
-    def test_list_shows_all_three_not_adopted_with_goals_and_evidence(self):  # R14, R20
+    def test_list_shows_all_three_closed_with_title_and_frequency(self):  # R14, R20
         response = self.client.get(reverse("habits:setup"))
-        for text in ["Strength training", "Mostly whole foods", "Gratefulness", "Keep or improve strength", "Nourishing your body", "WHO 2020 guidelines", "Limits:"]:
+        for text in ["Strength training", "Mostly whole foods", "Gratefulness", "3 times a week", "Every day"]:
             self.assertContains(response, text)
+        self.assertNotContains(response, "WHO 2020 guidelines")  # details stay folded
         self.assertEqual(response.content.decode().count(">Adopt<"), 3)
         self.assertEqual(Habit.objects.count(), 0)  # nothing exists until adopted (R33)
+
+    def test_an_unadopted_habit_opens_with_goal_evidence_and_frequency(self):  # R17, R20
+        response = self.client.get(reverse("habits:template-card", args=[self.template.pk]) + "?open=1")
+        for text in ["Keep or improve strength", "WHO 2020 guidelines", "Limits:", "Muscle-strengthening", "Weekly"]:
+            self.assertContains(response, text)
+
+    def test_a_card_can_start_open(self):
+        self.adopt()
+        habit = Habit.objects.get()
+        response = self.client.get(reverse("habits:list") + f"?open=h{habit.pk}")
+        self.assertContains(response, 'aria-expanded="true"')
 
     def test_adopt_starts_active_and_linked_to_the_sample_goal(self):  # R16, R33
         response = self.adopt()
         habit = Habit.objects.get()
         self.assertEqual((habit.status, habit.goal.title, habit.priority, habit.frequency, habit.times), ("active", "Keep or improve strength", "must", "weekly", 3))
         self.assertEqual(habit.status_changes.count(), 1)
-        self.assertContains(response, "Pause")
+        self.assertContains(response, "3 times a week")
         self.assertNotContains(response, ">Adopt<")
 
     def test_adopt_can_choose_the_frequency(self):  # R18
@@ -139,91 +151,118 @@ class StatusTests(HabitTestCase):
         super().setUp()
         self.habit = self.make()
 
-    def post(self, status, **kwargs):
-        return self.client.post(reverse("habits:status", args=[self.habit.pk]), {"status": status}, **kwargs)
+    def post(self, status):
+        return self.client.post(reverse("habits:status", args=[self.habit.pk]), {"status": status}, **HX)
 
     def test_pause_resume_done_undo_each_dated(self):  # R33
         for status in ["paused", "active", "done", "active"]:
-            self.post(status, **HX)
+            self.post(status)
             self.habit.refresh_from_db()
             self.assertEqual(self.habit.status, status)
         self.assertEqual(self.habit.status_changes.count(), 5)
 
-    def test_card_buttons_follow_the_status(self):  # R33
-        self.assertContains(self.post("paused", **HX), "Resume")
-        self.assertContains(self.post("done", **HX), "Undo")
+    def test_open_card_buttons_follow_the_status(self):  # R33
+        self.assertContains(self.post("paused"), "Resume")
+        self.assertContains(self.post("done"), "Undo")
+        self.assertContains(self.post("cancelled"), "Restart")
+
+    def test_the_card_stays_open_after_a_status_change(self):
+        self.assertContains(self.post("paused"), 'aria-expanded="true"')
 
     def test_same_status_adds_no_history(self):
-        self.post("active", **HX)
+        self.post("active")
         self.assertEqual(self.habit.status_changes.count(), 1)
 
-    def test_stop_is_cancelled(self):  # R33
-        self.post("cancelled")
-        self.habit.refresh_from_db()
-        self.assertEqual(self.habit.status, "cancelled")
-
     def test_unknown_status_is_refused(self):
-        self.assertEqual(self.post("flying", **HX).status_code, 400)
-
-    def test_without_htmx_it_returns_to_the_habit(self):
-        self.assertRedirects(self.post("paused"), reverse("habits:detail", args=[self.habit.pk]), fetch_redirect_response=False)
+        self.assertEqual(self.post("flying").status_code, 400)
 
     def test_status_needs_a_post(self):
         self.assertEqual(self.client.get(reverse("habits:status", args=[self.habit.pk])).status_code, 405)
 
-    def test_frequency_can_be_switched_on_the_card(self):  # R18
-        self.client.post(reverse("habits:frequency", args=[self.habit.pk]), {"frequency": "weekly"}, **HX)
-        self.habit.refresh_from_db()
-        self.assertEqual(self.habit.frequency, "weekly")
-        self.assertEqual(self.client.post(reverse("habits:frequency", args=[self.habit.pk]), {"frequency": "x"}, **HX).status_code, 400)
+    def test_a_closed_card_shows_a_status_other_than_active(self):
+        self.post("paused")
+        response = self.client.get(reverse("habits:card", args=[self.habit.pk]))
+        self.assertContains(response, "Every day · Paused")
 
 
-class DetailTests(HabitTestCase):
-    def test_detail_is_prefilled_with_goal_history_and_evidence(self):  # R15, R28, R33
+class InPlaceEditTests(HabitTestCase):
+    def open(self, habit):
+        return self.client.get(reverse("habits:card", args=[habit.pk]) + "?open=1")
+
+    def save(self, habit, **data):
+        base = {"name": habit.name, "priority": habit.priority, "frequency": habit.frequency, "times": habit.times, "goal": ""}
+        base.update(data)
+        return self.client.post(reverse("habits:save", args=[habit.pk]), base, **HX)
+
+    def test_closed_card_shows_title_and_frequency_only(self):  # R14
+        habit = self.make(frequency="weekly", times=3)
+        response = self.client.get(reverse("habits:card", args=[habit.pk]))
+        self.assertContains(response, "Evening stretch")
+        self.assertContains(response, "3 times a week")
+        self.assertNotContains(response, "<textarea")
+
+    def test_open_card_is_prefilled_with_everything(self):  # R15, R28
         self.adopt()
         habit = Habit.objects.get()
-        response = self.client.get(reverse("habits:detail", args=[habit.pk]))
-        self.assertContains(response, 'value="Strength training"')
-        self.assertContains(response, reverse("goals:detail", args=[habit.goal.pk]))  # to the goal
-        self.assertNotContains(response, "See your identity")  # the main menu does that
-        self.assertNotContains(response, "Habit name")  # the title is the name
+        response = self.open(habit)
+        self.assertContains(response, 'value="Strength training"')  # the title is the editable name
+        self.assertContains(response, "Open goal")
+        self.assertContains(response, reverse("goals:detail", args=[habit.goal.pk]))
         self.assertContains(response, "Status set to Active")
         self.assertContains(response, "Why it matters")
+        self.assertNotContains(response, "Habit name")
 
-    def test_edit_saves_everything(self):  # R15
+    def test_save_closes_the_card_with_the_new_values(self):  # R15
         habit = self.make()
-        self.client.post(reverse("habits:detail", args=[habit.pk]), {
-            "name": "Stretch", "description": "Ten minutes", "priority": "must", "frequency": "weekly", "times": "5", "goal": ""})
+        response = self.save(habit, name="Stretch", description="Ten minutes", priority="must", frequency="weekly", times="5")
         habit.refresh_from_db()
         self.assertEqual((habit.name, habit.description, habit.priority, habit.frequency, habit.times), ("Stretch", "Ten minutes", "must", "weekly", 5))
+        self.assertContains(response, "5 times a week")
+        self.assertNotContains(response, "<textarea")
 
-    def test_edit_errors_keep_the_habit(self):
+    def test_save_errors_keep_the_card_open(self):
         habit = self.make()
-        response = self.client.post(reverse("habits:detail", args=[habit.pk]), {"name": "", "priority": "good", "frequency": "daily"})
+        response = self.save(habit, name="")
         self.assertContains(response, "Please give the habit a name.")
+        self.assertContains(response, "<textarea")
         habit.refresh_from_db()
         self.assertEqual(habit.name, "Evening stretch")
 
+    def test_cancel_returns_the_closed_card(self):
+        habit = self.make()
+        self.assertNotContains(self.client.get(reverse("habits:card", args=[habit.pk])), "<textarea")
+
     def test_remove_asks_first_then_archives(self):  # R15, R29
         habit = self.make()
-        self.assertContains(self.client.get(reverse("habits:detail", args=[habit.pk]) + "?remove=1"), "Remove this habit?")
+        response = self.client.get(reverse("habits:card", args=[habit.pk]) + "?remove=1")
+        self.assertContains(response, "Remove this habit?")
         habit.refresh_from_db()
         self.assertIsNone(habit.archived_at)
-        self.assertRedirects(self.client.post(reverse("habits:remove", args=[habit.pk])), reverse("habits:setup"), fetch_redirect_response=False)
+        response = self.client.post(reverse("habits:remove", args=[habit.pk]), **HX)
+        self.assertEqual(response.content, b"")
         habit.refresh_from_db()
         self.assertIsNotNone(habit.archived_at)
-        self.assertEqual(self.client.get(reverse("habits:detail", args=[habit.pk])).status_code, 404)
+        self.assertEqual(self.client.get(reverse("habits:card", args=[habit.pk])).status_code, 404)
         self.assertNotContains(self.client.get(reverse("habits:setup")), "Evening stretch")
 
     def test_remove_needs_a_post(self):
         self.assertEqual(self.client.get(reverse("habits:remove", args=[self.make().pk])).status_code, 405)
 
-    def test_the_goal_screen_lists_its_habits(self):  # R28
+    def test_the_goal_screen_lists_its_habits_and_opens_them_in_the_list(self):  # R28
         goal = Goal.objects.first()
-        self.make(goal=goal)
+        habit = self.make(goal=goal)
         response = self.client.get(reverse("goals:detail", args=[goal.pk]))
         self.assertContains(response, "Habits for this goal")
-        self.assertContains(response, "Evening stretch")
+        self.assertContains(response, f'{reverse("habits:list")}?open=h{habit.pk}')
+
+    def test_goal_rows_count_their_active_habits(self):
+        goal = Goal.objects.first()
+        self.make(goal=goal)
+        paused = self.make(goal=goal, name="Other")
+        services.set_status(paused, "paused")
+        self.assertEqual(goal.habit_count, 1)
+        response = self.client.get(reverse("vision:my-vision") + f"?open={goal.dimension_id}")
+        self.assertContains(response, "1 active habit")
 
 
 class SetupFlowTests(HabitTestCase):
@@ -239,37 +278,25 @@ class SetupFlowTests(HabitTestCase):
         self.assertContains(response, 'aria-label="Main"')
         self.assertNotContains(response, reverse("onboarding:finish"))
 
+    def test_the_add_button_is_top_right_before_the_cards(self):
+        html = self.client.get(reverse("habits:setup")).content.decode()
+        self.assertLess(html.index('aria-label="Create your own habit"'), html.index("habit-card"))
+
 
 class BackTests(HabitTestCase):
-    def test_back_leads_to_the_page_you_came_from(self):  # navigation
+    def test_back_leads_to_the_page_you_came_from(self):
         goal = Goal.objects.first()
-        habit = self.make(goal=goal)
-        referer = {"HTTP_REFERER": f"http://testserver{reverse('goals:detail', args=[goal.pk])}"}
-        response = self.client.get(reverse("habits:detail", args=[habit.pk]), **referer)
-        self.assertContains(response, f'class="back-link" href="{reverse("goals:detail", args=[goal.pk])}"')
+        referer = {"HTTP_REFERER": f"http://testserver{reverse('habits:list')}?open=h1"}
+        response = self.client.get(reverse("goals:detail", args=[goal.pk]), **referer)
+        self.assertContains(response, f'class="back-link" href="{reverse("habits:list")}?open=h1"')
 
     def test_back_survives_a_failed_save_and_ends_the_visit_there(self):
-        goal = Goal.objects.first()
-        habit = self.make(goal=goal)
-        back = reverse("goals:detail", args=[goal.pk])
-        bad = self.client.post(reverse("habits:detail", args=[habit.pk]), {"back": back, "name": "", "priority": "good", "frequency": "daily"})
+        back = reverse("vision:my-vision")
+        bad = self.client.post(reverse("habits:new"), {"back": back, "name": "", "priority": "good", "frequency": "daily"})
         self.assertContains(bad, f'class="back-link" href="{back}"')
-        good = self.client.post(reverse("habits:detail", args=[habit.pk]), {"back": back, "name": "New", "priority": "good", "frequency": "daily"})
+        good = self.client.post(reverse("habits:new"), {"back": back, "name": "New", "priority": "good", "frequency": "daily"})
         self.assertRedirects(good, back, fetch_redirect_response=False)
 
     def test_back_ignores_other_sites(self):
-        habit = self.make()
-        response = self.client.get(reverse("habits:detail", args=[habit.pk]) + "?back=//evil.example/x")
+        response = self.client.get(reverse("habits:new") + "?back=//evil.example/x")
         self.assertNotContains(response, "evil.example")
-
-    def test_status_change_keeps_the_way_back(self):
-        habit = self.make()
-        response = self.client.post(reverse("habits:status", args=[habit.pk]), {"status": "paused", "back": "/goals/1/"})
-        self.assertRedirects(response, reverse("habits:detail", args=[habit.pk]) + "?back=/goals/1/", fetch_redirect_response=False)
-
-    def test_goal_screen_back_follows_the_referer(self):
-        goal = Goal.objects.first()
-        habit = self.make(goal=goal)
-        referer = {"HTTP_REFERER": f"http://testserver{reverse('habits:detail', args=[habit.pk])}"}
-        response = self.client.get(reverse("goals:detail", args=[goal.pk]), **referer)
-        self.assertContains(response, f'class="back-link" href="{reverse("habits:detail", args=[habit.pk])}"')

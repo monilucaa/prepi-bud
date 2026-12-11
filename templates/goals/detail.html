@@ -72,7 +72,7 @@
   {% if habits %}
   <div class="goal-habits">
     <span class="field-label">Habits for this goal</span>
-    {% for h in habits %}<a class="goal-link" href="{% url 'habits:detail' h.pk %}"><span class="goal-link-title">{{ h.name }}</span><span class="badge">{{ h.get_status_display }}</span></a>{% endfor %}
+    {% for h in habits %}<a class="goal-link" href="{% url 'habits:list' %}?open=h{{ h.pk }}"><span class="goal-link-title">{{ h.name }}</span><span class="badge">{{ h.get_status_display }}</span></a>{% endfor %}
   </div>
   {% endif %}
   {% include "goals/_activity.html" %}

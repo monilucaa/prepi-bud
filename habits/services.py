@@ -61,50 +61,55 @@ def set_status(habit, status):
     return True
 
 
-def set_frequency(habit, frequency):
-    if frequency not in dict(Frequency.CHOICES):
-        raise ValueError("Unknown frequency.")
-    habit.frequency = frequency
-    if habit.template_id:
-        habit.times = _default_times(habit.template, frequency)
-    habit.save(update_fields=["frequency", "times", "updated_at"])
-
-
 def archive_habit(habit):
     """Remove a habit from view without deleting it (R15, R29)."""
     habit.archived_at = timezone.now()
     habit.save(update_fields=["archived_at", "updated_at"])
 
 
-def cards(user):
-    """Every predefined habit (adopted or not) followed by the user's own habits, ready to show."""
+def cards(user, opened=""):
+    """Every predefined habit (adopted or not) followed by the user's own habits, ready to show.
+
+    The card whose key matches `opened` starts open."""
     habits = list(active_habits(user))
     by_template = {h.template_id: h for h in habits if h.template_id}
+
+    def mode(key):
+        return "open" if key == opened else "closed"
+
     items = []
     for template in HabitTemplate.objects.prefetch_related("evidence"):
         habit = by_template.get(template.pk)
-        items.append(card(template=template, habit=habit, user=user))
-    items += [card(template=None, habit=h, user=user) for h in habits if not h.template_id]
+        key = f"h{habit.pk}" if habit else f"t{template.pk}"
+        items.append(card(template=template, habit=habit, user=user, mode=mode(key)))
+    items += [card(template=None, habit=h, user=user, mode=mode(f"h{h.pk}")) for h in habits if not h.template_id]
     return items
 
 
-def card(template, habit, user=None):
-    """One habit as the list shows it. A predefined habit nobody adopted yet has no record (R33)."""
+def card(template, habit, user=None, mode="closed", form=None):
+    """One habit as the list shows it. A predefined habit nobody adopted yet has no record (R33).
+
+    mode is closed (title and frequency), open (everything, editable in place) or remove (asking first)."""
     if habit is None:
+        times = _default_times(template, template.frequency)
         goal = sample_goal_for(user, template) if user else None
         return {
-            "key": f"t{template.pk}", "template": template, "habit": None, "name": template.name,
+            "key": f"t{template.pk}", "mode": mode, "template": template, "habit": None, "name": template.name,
             "description": template.description, "goal": goal, "priority": template.priority,
-            "frequency": template.frequency, "times": _default_times(template, template.frequency), "status": "new",
-            "target": target_text(template.frequency, _default_times(template, template.frequency)),
-            "evidence": list(template.evidence.all()),
+            "frequency": template.frequency, "times": times, "status": "new",
+            "target": target_text(template.frequency, times),
+            "evidence": list(template.evidence.all()), "form": None, "history": [],
         }
+    if mode == "open" and form is None:
+        from .forms import HabitForm
+
+        form = HabitForm(instance=habit, user=habit.user)
     return {
-        "key": f"h{habit.pk}", "template": habit.template, "habit": habit, "name": habit.name,
+        "key": f"h{habit.pk}", "mode": mode, "template": habit.template, "habit": habit, "name": habit.name,
         "description": habit.description, "goal": habit.goal, "priority": habit.priority,
-        "frequency": habit.frequency, "times": habit.times, "status": habit.status,
-        "target": habit.target_text,
+        "frequency": habit.frequency, "times": habit.times, "status": habit.status, "target": habit.target_text,
         "evidence": list(habit.template.evidence.all()) if habit.template_id else [],
+        "form": form, "history": history(habit) if mode == "open" else [],
     }
 
 

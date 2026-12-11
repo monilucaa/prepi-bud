@@ -420,3 +420,18 @@ a.btn-primary { text-decoration: none; }
 .form-actions { gap: 8px; margin-top: 4px; }
 .form-actions .btn-save { min-height: 44px; padding: 0 28px; }
 .form-actions .btn-text { min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; padding: 0 16px; }
+
+/* ---- Expandable habit cards ---- */
+.habit-row { display: flex; align-items: center; gap: 8px; }
+.habit-toggle { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0; border: 0; background: transparent; color: var(--ink); font-family: inherit; text-align: left; cursor: pointer; }
+.habit-toggle svg { flex: none; color: var(--ink-secondary); }
+.habit-toggle-text { display: flex; flex-direction: column; min-width: 0; }
+.habit-sub { font-size: 12px; font-weight: 600; color: var(--ink-secondary); }
+.habit-card.is-open { gap: 12px; }
+.habit-card .habit-name.grow { flex: 1; }
+.title-input-sm { font-size: 18px; flex: 1; }
+.habit-form { display: flex; flex-direction: column; gap: 14px; }
+.habit-count { flex: none; display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 12px; background: #FFFFFF; font-size: 12px; font-weight: 700; color: var(--ink-secondary); }
+.habit-count svg { color: var(--primary); }
+.goal-link-title { flex: 1; }
+.habit-card.is-open .habit-toggle { flex: none; width: 32px; min-height: 44px; }

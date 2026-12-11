@@ -10,3 +10,4 @@ CODES = dict(Priority.CHOICES)
 def priority_code(value):
     """must, good, nice -> P0, P1, P2."""
     return CODES.get(value, "")
+

@@ -75,6 +75,11 @@ class Goal(TimeStamped):
             return f"By {self.target_date.day} {self.target_date:%B %Y}"
         return "Ongoing"
 
+    @property
+    def habit_count(self):
+        """How many of the user's active habits support this goal."""
+        return self.habits.filter(archived_at__isnull=True, status="active").count()
+
 
 class GoalStatusChange(TimeStamped):
     """A dated record of a goal getting a status. The newest one matches the goal's status (R9)."""

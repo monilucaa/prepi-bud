@@ -1,5 +1,4 @@
-from urllib.parse import quote
-
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
@@ -20,22 +19,23 @@ def _list_url(user):
     return reverse("habits:list") if user.has_completed_onboarding else reverse("habits:setup")
 
 
-def _card_response(request, user, habit=None, template=None):
+def _card_response(request, user, habit=None, template=None, mode="closed", form=None, status=200):
     """Return the one card that changed, for the list to swap in place."""
-    return render(request, "habits/_card.html", {"item": services.card(template=template or habit.template, habit=habit, user=user)})
+    item = services.card(template=template or habit.template, habit=habit, user=user, mode=mode, form=form)
+    return render(request, "habits/_card.html", {"item": item}, status=status)
 
 
 def _list(request, setup):
     user = get_default_user()
     return render(request, "habits/list.html", {
-        "setup": setup, "has_menu": not setup, "items": services.cards(user),
+        "setup": setup, "has_menu": not setup, "items": services.cards(user, request.GET.get("open", "")),
         "back_url": reverse("vision:setup-vision"),
     })
 
 
 @require_GET
 def habit_list(request):
-    """The habits list: predefined and your own, each with its goal, priority, frequency and status (R14, R33)."""
+    """The habits list: predefined and your own, each opening in place (R14, R15, R33)."""
     return _list(request, setup=not get_default_user().has_completed_onboarding)
 
 
@@ -43,6 +43,23 @@ def habit_list(request):
 def habit_setup(request):
     """Setup step 3: the same list, with Continue and no menu (R32)."""
     return _list(request, setup=True)
+
+
+@require_GET
+def template_card(request, template_pk):
+    """A predefined habit nobody adopted yet, closed or open."""
+    user = get_default_user()
+    template = get_object_or_404(HabitTemplate, pk=template_pk)
+    return _card_response(request, user, template=template, mode="open" if request.GET.get("open") == "1" else "closed")
+
+
+@require_GET
+def habit_card(request, pk):
+    """One habit, closed (title and frequency), open (edit in place) or asking before it is removed."""
+    user = get_default_user()
+    habit = _habit_or_404(user, pk)
+    mode = "open" if request.GET.get("open") == "1" else "remove" if request.GET.get("remove") == "1" else "closed"
+    return _card_response(request, user, habit=habit, mode=mode)
 
 
 @require_POST
@@ -56,14 +73,16 @@ def habit_adopt(request, template_pk):
 
 
 @require_POST
-def habit_frequency(request, pk):
+def habit_save(request, pk):
+    """Save the open card (R15). Success closes it, errors keep it open."""
     user = get_default_user()
     habit = _habit_or_404(user, pk)
-    try:
-        services.set_frequency(habit, request.POST.get("frequency", ""))
-    except ValueError:
-        return render(request, "habits/_card.html", {"item": services.card(habit.template, habit, user)}, status=400)
-    return _card_response(request, user, habit=habit)
+    form = HabitForm(request.POST, instance=habit, user=user)
+    if form.is_valid():
+        form.save()
+        return _card_response(request, user, habit=habit)
+    habit.refresh_from_db()
+    return _card_response(request, user, habit=habit, mode="open", form=form)
 
 
 @require_POST
@@ -73,11 +92,17 @@ def habit_status(request, pk):
     try:
         services.set_status(habit, request.POST.get("status", ""))
     except ValueError:
-        return render(request, "habits/_card.html", {"item": services.card(habit.template, habit, user)}, status=400)
+        return _card_response(request, user, habit=habit, mode="open", status=400)
+    return _card_response(request, user, habit=habit, mode="open")
+
+
+@require_POST
+def habit_remove(request, pk):
+    user = get_default_user()
+    services.archive_habit(_habit_or_404(user, pk))
     if request.headers.get("HX-Request"):
-        return _card_response(request, user, habit=habit)
-    back = request.POST.get("back", "")
-    return redirect(reverse("habits:detail", args=[habit.pk]) + (f"?back={quote(back)}" if back else ""))
+        return HttpResponse("")
+    return redirect(_list_url(user))
 
 
 def habit_new(request):
@@ -86,35 +111,7 @@ def habit_new(request):
     form = HabitForm(request.POST or None, user=user)
     back = back_url(request, _list_url(user))
     if request.method == "POST" and form.is_valid():
-        services.create_habit(user, **{k: v for k, v in form.cleaned_data.items()})
+        services.create_habit(user, **form.cleaned_data)
         return redirect(back)
-    return render(request, "habits/form.html", _form_context(user, form, back, title="Create a habit"))
-
-
-def habit_detail(request, pk):
-    """Open a habit to edit it, change its status or remove it (R15, R33)."""
-    user = get_default_user()
-    habit = _habit_or_404(user, pk)
-    form = HabitForm(request.POST or None, instance=habit, user=user)
-    back = back_url(request, _list_url(user))
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        return redirect(back)
-    context = _form_context(user, form, back, title=habit.name)
-    context.update({
-        "habit": habit, "history": services.history(habit), "removing": request.GET.get("remove") == "1",
-        "evidence": list(habit.template.evidence.all()) if habit.template_id else [],
-        "statuses": Habit.STATUS_CHOICES,
-    })
-    return render(request, "habits/detail.html", context)
-
-
-@require_POST
-def habit_remove(request, pk):
-    user = get_default_user()
-    services.archive_habit(_habit_or_404(user, pk))
-    return redirect(back_url(request, _list_url(user)))
-
-
-def _form_context(user, form, back, title):
-    return {"form": form, "title": title, "has_menu": user.has_completed_onboarding, "back_url": back}
+    return render(request, "habits/form.html", {
+        "form": form, "title": "Create a habit", "has_menu": user.has_completed_onboarding, "back_url": back, "uid": "new"})
