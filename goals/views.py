@@ -4,6 +4,8 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from core.services import get_default_user
+from vision import services as vision_services
+from vision.models import Dimension
 
 from . import services
 from .forms import GoalForm
@@ -14,77 +16,71 @@ def _goal_or_404(user, pk):
     return get_object_or_404(Goal, pk=pk, dimension__user=user, archived_at__isnull=True)
 
 
+def _vision_url(user, dimension=None):
+    """Where goals are seen: the setup step during setup, My vision afterwards. The area stays open."""
+    name = "vision:my-vision" if user.has_completed_onboarding else "vision:setup-vision"
+    url = reverse(name)
+    return f"{url}?open={dimension.pk}" if dimension else url
+
+
 @require_GET
 def goal_list(request):
-    """All goals grouped by area of life. Also the third setup step (R7, R12)."""
+    """Goals are shown under their area of life, so the old list address leads there."""
+    return redirect(_vision_url(get_default_user()))
+
+
+@require_POST
+def goal_add(request, dimension_pk):
+    """Quick add under an area: a name only, which makes a state goal with nothing else (R7, R8)."""
     user = get_default_user()
-    services.ensure_sample_goals(user)
-    setting_up = not user.has_completed_onboarding
-    return render(
-        request,
-        "goals/list.html",
-        {
-            "groups": services.goals_by_area(user),
-            "setting_up": setting_up,
-            "back_url": reverse("vision:setup-vision") if setting_up else reverse("core:today"),
-        },
-    )
+    dimension = get_object_or_404(Dimension, pk=dimension_pk, user=user, archived_at__isnull=True)
+    error = ""
+    try:
+        services.add_goal(dimension, request.POST.get("title", ""))
+    except ValueError as exc:
+        error = str(exc)
+    return render(request, "vision/_area.html", {
+        "dimension": dimension,
+        "description": vision_services.current_description(dimension),
+        "mode": "open",
+        "goal_error": error,
+    })
 
 
-def _detail(request, goal, removing=False, error="", note="", current_value="", status=200):
-    return render(request, "goals/detail.html", {
+def _goal_context(goal, user, **extra):
+    return {
         "goal": goal,
-        "removing": removing,
+        "has_menu": user.has_completed_onboarding,
+        "back_url": _vision_url(user, goal.dimension),
         "statuses": Goal.STATUS_CHOICES,
         "history": services.history(goal),
-        "update_error": error,
-        "note": note,
-        "current_value": current_value,
-    }, status=status)
+        **extra,
+    }
 
 
-@require_GET
+@require_http_methods(["GET", "POST"])
 def goal_detail(request, pk):
-    goal = _goal_or_404(get_default_user(), pk)
-    return _detail(request, goal, removing=request.GET.get("remove") == "1")
-
-
-@require_http_methods(["GET", "POST"])
-def goal_new(request):
-    user = get_default_user()
-    initial = {"kind": Goal.MEASURABLE}
-    if request.GET.get("area"):
-        initial["dimension"] = request.GET["area"]
-    form = GoalForm(request.POST or None, user=user, initial=initial)
-    if request.method == "POST" and form.is_valid():
-        goal = form.save()
-        return redirect("goals:detail", pk=goal.pk)
-    return render(
-        request,
-        "goals/form.html",
-        {"form": form, "title": "Add a goal", "back_url": reverse("goals:list"), "submit": "Save goal", "editing": False},
-    )
-
-
-@require_http_methods(["GET", "POST"])
-def goal_edit(request, pk):
+    """One goal: change what it says, how you will know and when, and see its status and history (R7 to R10)."""
     user = get_default_user()
     goal = _goal_or_404(user, pk)
     form = GoalForm(request.POST or None, instance=goal, user=user)
     if request.method == "POST" and form.is_valid():
-        form.save()
-        return redirect("goals:detail", pk=goal.pk)
-    return render(
-        request,
-        "goals/form.html",
-        {"form": form, "title": "Edit goal", "back_url": reverse("goals:detail", args=[goal.pk]), "submit": "Save", "editing": True},
-    )
+        goal = form.save()
+        return redirect(_vision_url(user, goal.dimension))
+    return render(request, "goals/detail.html", _goal_context(
+        goal, user, form=form, removing=request.GET.get("remove") == "1"))
 
 
 @require_POST
 def goal_remove(request, pk):
-    services.archive_goal(_goal_or_404(get_default_user(), pk))
-    return redirect("goals:list")
+    user = get_default_user()
+    goal = _goal_or_404(user, pk)
+    services.archive_goal(goal)
+    return redirect(_vision_url(user, goal.dimension))
+
+
+def _activity(request, goal, status=200, **extra):
+    return render(request, "goals/_activity.html", _goal_context(goal, get_default_user(), **extra), status=status)
 
 
 @require_POST
@@ -95,7 +91,7 @@ def goal_status(request, pk):
         services.set_status(goal, request.POST.get("status", ""))
     except ValueError:
         return HttpResponseBadRequest("Unknown status.")
-    return redirect("goals:detail", pk=goal.pk)
+    return _activity(request, goal)
 
 
 @require_POST
@@ -105,6 +101,6 @@ def goal_update(request, pk):
     try:
         services.add_update(goal, request.POST.get("note"), request.POST.get("current_value"))
     except ValueError as error:
-        return _detail(request, goal, error=str(error), note=request.POST.get("note", ""),
-                       current_value=request.POST.get("current_value", ""))
-    return redirect("goals:detail", pk=goal.pk)
+        return _activity(request, goal, update_error=str(error), note=request.POST.get("note", ""),
+                         current_value=request.POST.get("current_value", ""))
+    return _activity(request, goal)

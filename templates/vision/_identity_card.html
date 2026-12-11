@@ -1,0 +1,22 @@
+<div class="card identity-box" id="identity-card">
+  <div class="identity-head">
+    <span class="eyebrow">My identity</span>
+    {% if not editing %}
+    <button type="button" class="icon-btn" aria-label="Edit identity" hx-get="{% url 'vision:identity-card' %}?edit=1" hx-target="#identity-card" hx-swap="outerHTML">
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 14l1-3.5L11.5 2l2.5 2.5L5.5 13 2 14z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </button>
+    {% endif %}
+  </div>
+  {% if editing %}
+  <form class="area-body flush" hx-post="{% url 'vision:identity-card' %}" hx-target="#identity-card" hx-swap="outerHTML">
+    <label class="visually-hidden" for="identity-statement">Who you are</label>
+    <textarea id="identity-statement" name="statement" rows="4" class="field field-accent" placeholder="I am…">{{ statement }}</textarea>
+    <div class="row-end">
+      <button type="button" class="btn-text btn-sm" hx-get="{% url 'vision:identity-card' %}" hx-target="#identity-card" hx-swap="outerHTML">Cancel</button>
+      <button type="submit" class="btn-primary btn-sm">Save</button>
+    </div>
+  </form>
+  {% else %}
+  <p class="identity-text">{% if statement %}{{ statement }}{% else %}You have not written your identity yet.{% endif %}</p>
+  {% endif %}
+</div>

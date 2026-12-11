@@ -7,13 +7,13 @@ from .services import create_goal
 
 
 class GoalForm(forms.ModelForm):
-    """Add or edit a goal. A number needs a unit, a state needs a description (R7, R8)."""
+    """Add or edit a goal. A number goal needs a unit; a state goal needs nothing more (R7, R8)."""
 
     class Meta:
         model = Goal
         fields = [
             "dimension", "title", "description", "kind", "unit",
-            "start_value", "target_value", "target_date", "state_text",
+            "start_value", "target_value", "target_date",
         ]
         widgets = {"target_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
 
@@ -27,16 +27,12 @@ class GoalForm(forms.ModelForm):
 
     def clean(self):
         data = super().clean()
-        kind = data.get("kind")
-        if kind == Goal.MEASURABLE:
+        if data.get("kind") == Goal.MEASURABLE:
             if not (data.get("unit") or "").strip():
                 self.add_error("unit", "Please say what you measure, for example kg.")
-            data["state_text"] = ""
-        elif kind == Goal.STATE:
-            if not (data.get("state_text") or "").strip():
-                self.add_error("state_text", "Please describe the state you want to reach.")
+        else:
             data["unit"] = ""
-            data["start_value"] = data["target_value"] = data["target_date"] = None
+            data["start_value"] = data["target_value"] = None
         return data
 
     def save(self, commit=True):

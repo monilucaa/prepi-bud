@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Today's plan | PrepiBud{% endblock %}
+{% block content %}
+<main class="screen has-menu">
+  <div class="today-head">
+    <div>
+      <span class="today-date">{{ date_label }}</span>
+      <h1>Today</h1>
+    </div>
+    <img src="{% static 'brand/prepibud-logo.svg' %}" alt="PrepiBud strawberry mascot" width="56">
+  </div>
+  <details class="identity-card">
+    <summary class="identity-head">
+      <span class="identity-toggle"><span class="eyebrow">My identity</span></span>
+      <a class="icon-btn" href="{% url 'vision:my-vision' %}" aria-label="Edit identity">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 14l1-3.5L11.5 2l2.5 2.5L5.5 13 2 14z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </a>
+    </summary>
+    <p class="identity-text">{% if identity %}{{ identity }}{% else %}You have not written your identity yet.{% endif %}</p>
+  </details>
+  <div class="card empty-card">
+    <p class="lead">No habits for today yet</p>
+    <p>Once you add habits, they show up here so you can tick them off. Each one shows the goal it supports.</p>
+    <a class="link" href="{% url 'core:habits' %}">Go to habits</a>
+  </div>
+  <div class="week">
+    <span class="field-label">Your week so far</span>
+    <div class="week-days">
+      {% for day in week %}<span class="week-day{% if day.is_today %} is-today{% endif %}"{% if day.is_today %} aria-current="date"{% endif %}><span class="week-dot"></span>{{ day.label }}</span>{% endfor %}
+    </div>
+  </div>
+</main>
+{% include "_menu.html" with active="today" %}
+{% endblock %}

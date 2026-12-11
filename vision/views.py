@@ -4,6 +4,8 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from core.services import get_default_user
 
+from goals import services as goals_services
+
 from . import services
 from .models import Dimension
 
@@ -12,6 +14,15 @@ EXAMPLE_IDENTITY = (
     "active, in various ways. I want to keep improving in the things that already bring me so much "
     "joy, while doing good in this world."
 )
+
+
+def _cards(user, opened):
+    """Every active area with its description. The area with this id (from ?open=) starts open."""
+    goals_services.ensure_sample_goals(user)
+    return [
+        {"dimension": d, "description": services.current_description(d), "mode": "open" if str(d.pk) == opened else "closed"}
+        for d in services.active_dimensions(user)
+    ]
 
 
 def _card(request, dimension, mode="closed", error=None, status=200):
@@ -49,14 +60,10 @@ def identity(request):
 
 @require_GET
 def setup_vision(request):
-    """Setup step 3: describe your best life in each area (R4, R5)."""
+    """Setup step 3: describe your best life in each area and add goals under it (R4, R5, R7)."""
     user = get_default_user()
     services.ensure_default_dimensions(user)
-    cards = [
-        {"dimension": d, "description": services.current_description(d)}
-        for d in services.active_dimensions(user)
-    ]
-    return render(request, "vision/setup_vision.html", {"cards": cards})
+    return render(request, "vision/setup_vision.html", {"cards": _cards(user, request.GET.get("open", ""))})
 
 
 @require_GET
@@ -112,3 +119,26 @@ def area_new(request):
         button = render(request, "vision/_add.html", {"adding": False, "oob": True}).content.decode()
         return HttpResponse(card + button)
     return render(request, "vision/_add.html", {"adding": request.GET.get("cancel") != "1"})
+
+
+@require_GET
+def my_vision(request):
+    """My vision: the identity and every area of life with its description and goals (R32)."""
+    user = get_default_user()
+    services.ensure_default_dimensions(user)
+    return render(request, "vision/my_vision.html", {
+        "cards": _cards(user, request.GET.get("open", "")),
+        "statement": services.current_identity(user),
+    })
+
+
+@require_http_methods(["GET", "POST"])
+def identity_card(request):
+    """The identity statement on My vision: shown, or opened for editing in place (R3, R6)."""
+    user = get_default_user()
+    if request.method == "POST":
+        services.save_identity(user, request.POST.get("statement", ""))
+        editing = False
+    else:
+        editing = request.GET.get("edit") == "1"
+    return render(request, "vision/_identity_card.html", {"statement": services.current_identity(user), "editing": editing})

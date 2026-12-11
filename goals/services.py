@@ -29,7 +29,7 @@ def ensure_sample_goals(user):
     dimensions = {d.name: d for d in active_dimensions(user)}
     for area, title, state in SAMPLE_GOALS:
         if area in dimensions:
-            create_goal(dimension=dimensions[area], title=title, kind=Goal.STATE, state_text=state)
+            create_goal(dimension=dimensions[area], title=title, kind=Goal.STATE, description=state)
 
 
 def goals_by_area(user):
@@ -54,6 +54,14 @@ def create_goal(**fields):
     goal = Goal.objects.create(**fields)
     GoalStatusChange.objects.create(goal=goal, status=goal.status)
     return goal
+
+
+def add_goal(dimension, title):
+    """Add a goal to an area with just a name: a state goal, no description, no date, so it is ongoing (R7, R8)."""
+    title = (title or "").strip()
+    if not title:
+        raise ValueError("Please give the goal a name.")
+    return create_goal(dimension=dimension, title=title, kind=Goal.STATE)
 
 
 def set_status(goal, status):
