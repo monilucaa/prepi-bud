@@ -435,3 +435,44 @@ a.btn-primary { text-decoration: none; }
 .habit-count svg { color: var(--primary); }
 .goal-link-title { flex: 1; }
 .habit-card.is-open .habit-toggle { flex: none; width: 32px; min-height: 44px; }
+
+/* ---- Today's plan ---- */
+.plan { display: flex; flex-direction: column; gap: 16px; }
+.plan-list { display: flex; flex-direction: column; gap: 12px; }
+.plan-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 20px; background: #FFFFFF; border: 2px solid var(--border); }
+.plan-card.is-done { border-color: #00891F; }
+.plan-row { display: flex; align-items: center; gap: 16px; }
+.plan-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.plan-name { font-size: 16px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.plan-goal { font-size: 14px; font-weight: 500; color: var(--ink-secondary); text-decoration: none; }
+.plan-progress { font-size: 12px; font-weight: 700; color: var(--ink-secondary); }
+.check { flex: none; width: 48px; height: 48px; padding: 0; border-radius: 24px; background: #FFFFFF; border: 2px solid var(--border); color: var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.check.is-done { background: #00891F; border-color: #00891F; color: #FFFFFF; }
+.counter { flex: none; display: flex; align-items: center; gap: 6px; }
+.count-btn { width: 40px; height: 40px; border: 2px solid var(--border); border-radius: 20px; background: #FFFFFF; color: var(--ink); font-family: inherit; font-size: 20px; font-weight: 700; cursor: pointer; }
+.count-num { min-width: 28px; text-align: center; font-size: 20px; font-weight: 700; }
+.pill-count { padding: 4px 12px; border-radius: 12px; background: var(--pink); font-size: 12px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.entries { display: flex; flex-direction: column; gap: 8px; }
+.entry-form, .entry-add { display: flex; align-items: center; gap: 8px; }
+.entry-input { flex: 1; min-width: 0; box-sizing: border-box; height: 44px; padding: 0 12px; border-radius: 12px; border: 2px solid transparent; background: var(--pink-light); font-family: inherit; font-size: 14px; font-weight: 500; color: var(--ink); }
+.entry-input:focus { outline: none; border-color: var(--accent); }
+.entry-input.accent { border-radius: 22px; border-color: var(--accent); background: #FFFFFF; }
+.btn-pink { min-width: 44px; height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--pink); font-family: inherit; font-size: 14px; font-weight: 700; color: var(--ink); cursor: pointer; }
+.week-habits { border-radius: 20px; background: #FFFFFF; border: 2px solid var(--border); }
+.week-habits summary { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 16px; cursor: pointer; list-style: none; }
+.week-habits summary::-webkit-details-marker { display: none; }
+.week-title { font-size: 16px; font-weight: 700; }
+.week-summary { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; color: var(--ink-secondary); }
+.week-habits[open] .h-chevron { transform: rotate(180deg); }
+.week-habits .plan-list.inner { padding: 0 12px 12px; }
+.week-head { display: flex; align-items: center; justify-content: space-between; }
+a.week-day { text-decoration: none; }
+.week-day.is-selected .week-dot { border-color: var(--primary); }
+.week-day.is-selected { color: var(--primary); font-weight: 700; }
+.week-day.is-closed .week-dot { background: #00891F; border-color: #00891F; }
+.week-day.is-closed.is-selected .week-dot { border-color: var(--primary); }
+.week-day.is-future { opacity: 0.5; }
+.coming-soon { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; border: 2px dashed var(--accent); background: #FFFFFF; font-size: 14px; font-weight: 500; color: var(--ink-secondary); }
+.soon-tag { padding: 4px 10px; border-radius: 12px; background: var(--pink); font-size: 12px; font-weight: 700; color: var(--ink); }
+.day-done { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; border: 0; border-radius: 26px; background: var(--primary); font-family: inherit; font-size: 16px; font-weight: 700; color: #FFFFFF; cursor: pointer; }
+.day-done.is-closed { background: #00891F; }

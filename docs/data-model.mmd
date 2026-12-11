@@ -97,8 +97,8 @@ erDiagram
     HABIT_LOG {
         int id PK
         int habit_id FK
-        date logged_on
-        bool done
+        date logged_on "one row per habit per day"
+        int count "1 for a tick, more for a counted habit, 0 after undo"
     }
     LOG_ENTRY {
         int id PK

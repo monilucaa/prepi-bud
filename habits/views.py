@@ -1,4 +1,6 @@
-from django.http import HttpResponse
+from datetime import date
+
+from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
@@ -6,7 +8,7 @@ from django.views.decorators.http import require_GET, require_POST
 from core.navigation import back_url
 from core.services import get_default_user
 
-from . import services
+from . import checkins, services
 from .forms import HabitForm
 from .models import Habit, HabitTemplate
 
@@ -115,3 +117,84 @@ def habit_new(request):
         return redirect(back)
     return render(request, "habits/form.html", {
         "form": form, "title": "Create a habit", "has_menu": user.has_completed_onboarding, "back_url": back, "uid": "new"})
+
+
+# ---- Today's plan: check-offs, gratitude notes and closing the day (R21 to R26, R34) ----
+
+def parse_day(value):
+    """The day asked for, or today. A future day is today (R21)."""
+    try:
+        return checkins.clamp_day(date.fromisoformat(value or ""))
+    except ValueError:
+        return checkins.today()
+
+
+def _plan(request, user, day, status=200, error=""):
+    return render(request, "core/_plan.html", {"plan": checkins.plan(user, day), "plan_error": error}, status=status)
+
+
+def _habit_for_plan(user, pk):
+    return get_object_or_404(Habit, pk=pk, user=user, archived_at__isnull=True, status=Habit.ACTIVE)
+
+
+@require_POST
+def plan_check(request, pk):
+    """Tick or untick (one tap and a second), or + and - for a counted habit."""
+    user = get_default_user()
+    habit = _habit_for_plan(user, pk)
+    day = parse_day(request.POST.get("day"))
+    op = request.POST.get("op", "toggle")
+    try:
+        if op == "inc":
+            checkins.adjust(habit, day, 1)
+        elif op == "dec":
+            checkins.adjust(habit, day, -1)
+        else:
+            checkins.toggle(habit, day)
+    except ValueError as error:
+        return _plan(request, user, day, status=400, error=str(error))
+    return _plan(request, user, day)
+
+
+@require_POST
+def plan_entry_add(request, pk):
+    user = get_default_user()
+    habit = _habit_for_plan(user, pk)
+    day = parse_day(request.POST.get("day"))
+    try:
+        checkins.add_entry(habit, day, request.POST.get("text"))
+    except ValueError as error:
+        return _plan(request, user, day, error=str(error))
+    return _plan(request, user, day)
+
+
+@require_POST
+def plan_entry_update(request, pk):
+    user = get_default_user()
+    day = parse_day(request.POST.get("day"))
+    try:
+        checkins.update_entry(user, pk, request.POST.get("text"))
+    except checkins.LogEntry.DoesNotExist:
+        return HttpResponseBadRequest("Unknown entry.")
+    except ValueError as error:
+        return _plan(request, user, day, error=str(error))
+    return _plan(request, user, day)
+
+
+@require_POST
+def plan_entry_remove(request, pk):
+    user = get_default_user()
+    day = parse_day(request.POST.get("day"))
+    try:
+        checkins.remove_entry(user, pk)
+    except checkins.LogEntry.DoesNotExist:
+        return HttpResponseBadRequest("Unknown entry.")
+    return _plan(request, user, day)
+
+
+@require_POST
+def plan_close(request):
+    user = get_default_user()
+    day = parse_day(request.POST.get("day"))
+    checkins.toggle_closure(user, day)
+    return _plan(request, user, day)

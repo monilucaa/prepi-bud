@@ -300,3 +300,227 @@ class BackTests(HabitTestCase):
     def test_back_ignores_other_sites(self):
         response = self.client.get(reverse("habits:new") + "?back=//evil.example/x")
         self.assertNotContains(response, "evil.example")
+
+
+class TodayTests(HabitTestCase):
+    def setUp(self):
+        super().setUp()
+        from datetime import timedelta
+
+        from . import checkins
+
+        self.checkins = checkins
+        self.today = checkins.today()
+        self.yesterday = self.today - timedelta(days=1)
+        self.monday = checkins.week_start(self.today)
+
+    def page(self, day=None):
+        url = reverse("core:today") + (f"?day={day.isoformat()}" if day else "")
+        return self.client.get(url)
+
+    def check(self, habit, day=None, **extra):
+        data = {"day": (day or self.today).isoformat(), **extra}
+        return self.client.post(reverse("habits:plan-check", args=[habit.pk]), data, **HX)
+
+    def test_no_habits_shows_the_prompt(self):  # R26
+        response = self.page()
+        self.assertContains(response, "No habits for today yet")
+        self.assertContains(response, reverse("habits:list"))
+
+    def test_daily_habits_are_cards_and_weekly_ones_sit_in_this_week(self):  # R24
+        daily = self.make(name="Walk", frequency="daily", times=1)
+        weekly = self.make(name="Lift", frequency="weekly", times=3)
+        plan = self.checkins.plan(self.user, self.today)
+        self.assertEqual([i["habit"] for i in plan["daily"]], [daily])
+        self.assertEqual([i["habit"] for i in plan["weekly"]], [weekly])
+        response = self.page()
+        self.assertContains(response, "This week")
+        self.assertContains(response, "Lift 0 of 3")
+        self.assertNotContains(response, "No habits for today yet")
+
+    def test_each_card_shows_its_goal_when_it_has_one(self):  # R24
+        goal = Goal.objects.first()
+        self.make(name="Walk", goal=goal)
+        self.assertContains(self.page(), goal.title)
+
+    def test_one_tap_checks_and_a_second_unchecks(self):  # R21
+        habit = self.make()
+        self.assertContains(self.check(habit), 'aria-pressed="true"')
+        self.assertEqual(habit.logs.get().count, 1)
+        self.assertContains(self.check(habit), 'aria-pressed="false"')
+        self.assertEqual(habit.logs.get().count, 0)
+
+    def test_a_past_day_can_be_marked_and_a_future_day_cannot(self):  # R21
+        from datetime import timedelta
+
+        habit = self.make()
+        self.check(habit, self.yesterday)
+        self.assertEqual(habit.logs.get(logged_on=self.yesterday).count, 1)
+        response = self.client.post(reverse("habits:plan-check", args=[habit.pk]), {"day": (self.today + timedelta(days=1)).isoformat()}, **HX)
+        self.assertEqual(response.status_code, 200)  # a future day is read as today
+        self.assertFalse(habit.logs.filter(logged_on=self.today + timedelta(days=1)).exists())
+
+    def test_future_days_in_the_strip_are_not_links(self):  # R21
+        html = self.page().content.decode()
+        future = html.count('class="week-day is-future"')
+        self.assertEqual(future, 6 - self.today.weekday())
+
+    def test_picking_an_earlier_day_shows_that_day(self):  # R21
+        habit = self.make()
+        self.check(habit, self.yesterday)
+        response = self.page(self.yesterday)
+        self.assertContains(response, 'aria-pressed="true"')
+        self.assertContains(response, "Back to today")
+        self.assertContains(response, f"{self.yesterday:%A}&#x27;s plan")
+
+    def test_a_weekly_habit_counts_per_calendar_week_from_monday(self):  # R23
+        habit = self.make(frequency="weekly", times=3)
+        self.check(habit, self.monday)
+        self.check(habit, self.today) if self.today != self.monday else None
+        item = self.checkins.plan(self.user, self.today)["weekly"][0]
+        self.assertEqual(item["week_total"], 1 if self.today == self.monday else 2)
+        # a check-off from last week does not count
+        from datetime import timedelta
+        self.check(habit, self.monday - timedelta(days=1))
+        self.assertEqual(self.checkins.plan(self.user, self.today)["weekly"][0]["week_total"], item["week_total"])
+
+    def test_a_counted_habit_uses_plus_and_minus(self):  # R14, R21
+        habit = self.make(name="Plants", frequency="weekly", times=30)
+        self.assertTrue(habit.is_countable)
+        self.check(habit, op="inc")
+        self.check(habit, op="inc")
+        self.check(habit, op="dec")
+        self.assertEqual(habit.logs.get().count, 1)
+        for _ in range(3):
+            self.check(habit, op="dec")
+        self.assertEqual(habit.logs.get().count, 0)  # never below zero
+        self.assertContains(self.page(), "of 30 this week")
+
+    def test_twice_a_day_is_counted_and_done_at_the_target(self):
+        habit = self.make(name="Stretch", frequency="daily", times=2)
+        self.check(habit, op="inc")
+        self.assertFalse(self.checkins.plan(self.user, self.today)["daily"][0]["done"])
+        self.check(habit, op="inc")
+        self.assertTrue(self.checkins.plan(self.user, self.today)["daily"][0]["done"])
+
+    def test_paused_done_and_cancelled_habits_are_not_on_the_plan(self):  # R33
+        for status in ["paused", "done", "cancelled"]:
+            habit = self.make(name=status)
+            services.set_status(habit, status)
+        self.assertFalse(self.checkins.plan(self.user, self.today)["has_habits"])
+
+    def test_a_habit_steps_aside_while_its_goal_is_paused_dropped_or_removed(self):  # R13
+        goal = Goal.objects.first()
+        self.make(goal=goal)
+        for change in [lambda: goal_services.set_status(goal, "paused"), lambda: goal_services.set_status(goal, "dropped")]:
+            change()
+            self.assertFalse(self.checkins.plan(self.user, self.today)["has_habits"])
+            goal_services.set_status(goal, "in_progress")
+            self.assertTrue(self.checkins.plan(self.user, self.today)["has_habits"])
+        goal_services.archive_goal(goal)
+        self.assertFalse(self.checkins.plan(self.user, self.today)["has_habits"])
+
+    def test_must_haves_come_first(self):
+        self.make(name="Nice", priority="nice")
+        self.make(name="Must", priority="must")
+        names = [i["habit"].name for i in self.checkins.plan(self.user, self.today)["daily"]]
+        self.assertEqual(names, ["Must", "Nice"])
+
+    def test_nothing_is_checked_for_a_habit_that_is_not_active(self):
+        habit = self.make()
+        services.set_status(habit, "paused")
+        self.assertEqual(self.check(habit).status_code, 404)
+
+
+class GratitudeTests(HabitTestCase):
+    def setUp(self):
+        super().setUp()
+        from . import checkins
+
+        self.checkins = checkins
+        self.today = checkins.today()
+        self.habit = self.adopt(HabitTemplate.objects.get(key="gratefulness")) and Habit.objects.get()
+
+    def add(self, text, day=None):
+        return self.client.post(reverse("habits:plan-entry-add", args=[self.habit.pk]), {"day": (day or self.today).isoformat(), "text": text}, **HX)
+
+    def test_only_the_gratefulness_card_has_the_entry_field(self):  # R20, R22
+        other = self.make(name="Walk")
+        html = self.client.get(reverse("core:today")).content.decode()
+        self.assertEqual(html.count("I'm grateful for..."), 1)
+        self.assertTrue(self.habit.has_entries and not other.has_entries)
+
+    def test_entries_are_saved_at_once_and_counted(self):  # R22
+        self.assertContains(self.add("my family"), "1 of 3")
+        self.assertContains(self.add("sunshine"), "2 of 3")
+        self.assertContains(self.client.get(reverse("core:today")), "sunshine")
+
+    def test_more_than_three_entries_are_fine_and_none_is_fine(self):  # R22
+        for text in ["a", "b", "c", "d"]:
+            self.add(text)
+        self.assertContains(self.client.get(reverse("core:today")), "4 of 3")
+        response = self.client.post(reverse("habits:plan-check", args=[self.habit.pk]), {"day": self.today.isoformat()}, **HX)
+        self.assertContains(response, 'aria-pressed="true"')  # done with no extra entries needed
+
+    def test_done_works_with_no_entries(self):  # R22
+        self.client.post(reverse("habits:plan-check", args=[self.habit.pk]), {"day": self.today.isoformat()}, **HX)
+        self.assertEqual(self.habit.logs.get().count, 1)
+
+    def test_an_empty_entry_is_refused(self):
+        self.assertContains(self.add("   "), "Please write something first.")
+
+    def test_entries_can_be_edited_and_removed_for_a_past_day(self):  # R22
+        from datetime import timedelta
+
+        day = self.today - timedelta(days=1)
+        self.add("first", day)
+        entry = self.habit.logs.get(logged_on=day).entries.get()
+        self.client.post(reverse("habits:plan-entry-update", args=[entry.pk]), {"day": day.isoformat(), "text": "changed"}, **HX)
+        entry.refresh_from_db()
+        self.assertEqual(entry.text, "changed")
+        self.client.post(reverse("habits:plan-entry-remove", args=[entry.pk]), {"day": day.isoformat()}, **HX)
+        self.assertEqual(self.habit.logs.get(logged_on=day).entries.count(), 0)
+
+
+class DoneForTodayTests(HabitTestCase):
+    def setUp(self):
+        super().setUp()
+        from . import checkins
+
+        self.today = checkins.today()
+        self.checkins = checkins
+
+    def close(self, day=None):
+        return self.client.post(reverse("habits:plan-close"), {"day": (day or self.today).isoformat()}, **HX)
+
+    def test_pressing_closes_the_day_and_again_reopens_it(self):  # R34
+        self.assertContains(self.close(), 'aria-pressed="true"')
+        self.assertTrue(self.user.day_closures.filter(day=self.today).exists())
+        self.assertContains(self.close(), 'aria-pressed="false"')
+        self.assertFalse(self.user.day_closures.exists())
+
+    def test_ticking_every_habit_does_not_close_the_day(self):  # R34
+        habit = self.make()
+        self.client.post(reverse("habits:plan-check", args=[habit.pk]), {"day": self.today.isoformat()}, **HX)
+        self.assertFalse(self.user.day_closures.exists())
+
+    def test_closing_does_not_tick_anything(self):  # R34
+        habit = self.make()
+        self.close()
+        self.assertEqual(habit.logs.count(), 0)
+
+    def test_a_closed_day_is_marked_in_the_strip(self):  # R34
+        self.close()
+        self.assertContains(self.client.get(reverse("core:today")), "is-closed")
+
+    def test_the_label_is_for_the_day_on_a_past_day(self):  # R34
+        from datetime import timedelta
+
+        yesterday = self.today - timedelta(days=1)
+        self.assertContains(self.client.get(reverse("core:today")), "Done for today")
+        self.assertContains(self.client.get(reverse("core:today") + f"?day={yesterday.isoformat()}"), "Done for the day")
+
+    def test_the_week_strip_and_coming_soon_are_shown(self):  # R25
+        response = self.client.get(reverse("core:today"))
+        self.assertContains(response, "Your week so far")
+        self.assertContains(response, "Coming soon")

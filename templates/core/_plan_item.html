@@ -1,0 +1,45 @@
+{# One habit on the plan. item comes from habits.checkins.plan; plan.iso is the day shown. #}
+{% with h=item.habit %}
+<div class="plan-card{% if item.done %} is-done{% endif %}" id="plan-habit-{{ h.pk }}">
+  <div class="plan-row">
+    {% if item.countable %}
+    <div class="counter" role="group" aria-label="{{ h.name }}">
+      <button type="button" class="count-btn" aria-label="One less" hx-post="{% url 'habits:plan-check' h.pk %}" hx-vals='{"day": "{{ plan.iso }}", "op": "dec"}' hx-target="#plan" hx-swap="outerHTML">&minus;</button>
+      <span class="count-num" aria-live="polite">{{ item.count }}</span>
+      <button type="button" class="count-btn" aria-label="One more" hx-post="{% url 'habits:plan-check' h.pk %}" hx-vals='{"day": "{{ plan.iso }}", "op": "inc"}' hx-target="#plan" hx-swap="outerHTML">+</button>
+    </div>
+    {% else %}
+    <button type="button" class="check{% if item.done %} is-done{% endif %}" aria-pressed="{% if item.done %}true{% else %}false{% endif %}" aria-label="{{ h.name }} done"
+      hx-post="{% url 'habits:plan-check' h.pk %}" hx-vals='{"day": "{{ plan.iso }}"}' hx-target="#plan" hx-swap="outerHTML">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12.5l4 4 8-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    {% endif %}
+    <div class="plan-text">
+      <span class="plan-name">{{ h.name }}</span>
+      {% if item.goal %}<a class="plan-goal" href="{% url 'goals:detail' item.goal.pk %}">{{ item.goal.title }}</a>{% endif %}
+      {% if item.progress %}<span class="plan-progress">{{ item.progress }}</span>{% endif %}
+    </div>
+    {% if item.has_entries %}<span class="pill-count">{{ item.entries_label }}</span>{% endif %}
+  </div>
+  {% if item.has_entries %}
+  <div class="entries">
+    {% for e in item.entries %}
+    <form class="entry-form" hx-post="{% url 'habits:plan-entry-update' e.pk %}" hx-trigger="change" hx-target="#plan" hx-swap="outerHTML">
+      <input type="hidden" name="day" value="{{ plan.iso }}">
+      <label class="visually-hidden" for="entry-{{ e.pk }}">Reason</label>
+      <input id="entry-{{ e.pk }}" name="text" type="text" class="entry-input" value="{{ e.text }}" autocomplete="off">
+      <button type="button" class="icon-btn" aria-label="Remove this reason" hx-post="{% url 'habits:plan-entry-remove' e.pk %}" hx-vals='{"day": "{{ plan.iso }}"}' hx-target="#plan" hx-swap="outerHTML">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </form>
+    {% endfor %}
+    <form class="entry-add" hx-post="{% url 'habits:plan-entry-add' h.pk %}" hx-target="#plan" hx-swap="outerHTML">
+      <input type="hidden" name="day" value="{{ plan.iso }}">
+      <label class="visually-hidden" for="grat-{{ h.pk }}">Something you are grateful for</label>
+      <input id="grat-{{ h.pk }}" name="text" type="text" class="entry-input accent" placeholder="I'm grateful for..." autocomplete="off" enterkeyhint="done">
+      <button type="submit" class="btn-pink">Add</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endwith %}

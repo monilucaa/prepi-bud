@@ -39,7 +39,7 @@ Skills applied: `product-management:write-spec`.
 **Job 4. Daily: "As a user, I want to see my habits for today so I can record my progress."**
 
 - Open Today's plan and see a compact identity statement (collapsed, with a way to edit it), the daily habits as cards that show their goal, and the weekly habits in a collapsed "This week" section with a one-line summary such as "Strength: 1 of 3" (R24, R23).
-- Check a habit off with one tap and undo it with a second tap (R21).
+- Check a habit off with one tap and undo it with a second tap. A habit you do several times a day, or more than seven times a week (such as 30 different plants a week), is counted with + and − instead (R21).
 - On the gratefulness card, add reasons one at a time, see the count (for example "1 of 3"), and tap "Done" when finished, with any number of entries (R22).
 - See a weekly habit's progress build up as you check it off, counted per calendar week starting Monday (R23).
 - Pick an earlier day from the week strip to check off habits or add and change gratitude entries for it. Future days cannot be marked (R21, R22).
@@ -101,7 +101,7 @@ Skills applied: `product-management:write-spec`.
 
 ### Check-in
 
-- **R21.** One tap or click marks a habit done for a day, and a second tap undoes it. The user can mark any past day, and cannot mark a future day. "Today" is the device's local date.
+- **R21.** One tap or click marks a habit done for a day, and a second tap undoes it. A habit with a target above one a day, or above seven a week, is counted instead, with + and − buttons, and counts as done for the day when the day's count reaches its daily target. The user can mark any past day, and cannot mark a future day. "Today" is the device's local date.
 - **R22.** **Gratefulness entries.**
   - Given the gratefulness card on Today's plan, when the user types a reason and confirms, then the entry is saved immediately with its date, and the card shows the count (for example "1 of 3").
   - Given any number of entries for a day, including none, when the user taps "Done", then the habit is marked done for that day. Three entries is the suggestion, not a requirement, and the user can still add more entries.

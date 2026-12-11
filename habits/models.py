@@ -87,6 +87,16 @@ class Habit(TimeStamped):
     def target_text(self):
         return target_text(self.frequency, self.times)
 
+    @property
+    def is_countable(self):
+        """A habit that needs more than one tap a day, or more than seven a week, is counted with + and -."""
+        return (self.frequency == Frequency.DAILY and self.times > 1) or (self.frequency == Frequency.WEEKLY and self.times > 7)
+
+    @property
+    def has_entries(self):
+        """Only the gratefulness habit asks for written reasons (R22)."""
+        return bool(self.template_id) and self.template.key == "gratefulness"
+
 
 class HabitStatusChange(TimeStamped):
     """Each status change is saved with its date, and the history stays (R33)."""
@@ -96,3 +106,35 @@ class HabitStatusChange(TimeStamped):
 
     class Meta:
         ordering = ["created_at", "id"]
+
+
+class HabitLog(TimeStamped):
+    """What was done on one day for one habit (R21, R23). count is 1 for a tick, or more for a counted habit."""
+
+    habit = models.ForeignKey(Habit, on_delete=models.CASCADE, related_name="logs")
+    logged_on = models.DateField()
+    count = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["-logged_on"]
+        constraints = [models.UniqueConstraint(fields=["habit", "logged_on"], name="one_log_per_habit_per_day")]
+
+
+class LogEntry(TimeStamped):
+    """A short note on a habit's day, such as one reason to be grateful (R22)."""
+
+    log = models.ForeignKey(HabitLog, on_delete=models.CASCADE, related_name="entries")
+    text = models.TextField()
+
+    class Meta:
+        ordering = ["created_at", "id"]
+
+
+class DayClosure(TimeStamped):
+    """The user pressed "Done for today" for this day (R34)."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="day_closures")
+    day = models.DateField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "day"], name="one_closure_per_day")]
