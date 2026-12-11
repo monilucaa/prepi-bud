@@ -52,7 +52,7 @@ class PredefinedHabitTests(HabitTestCase):
     def test_adopt_starts_active_and_linked_to_the_sample_goal(self):  # R16, R33
         response = self.adopt()
         habit = Habit.objects.get()
-        self.assertEqual((habit.status, habit.goal.title, habit.priority, habit.frequency, habit.times_per_week), ("active", "Keep or improve strength", "must", "weekly", 3))
+        self.assertEqual((habit.status, habit.goal.title, habit.priority, habit.frequency, habit.times), ("active", "Keep or improve strength", "must", "weekly", 3))
         self.assertEqual(habit.status_changes.count(), 1)
         self.assertContains(response, "Pause")
         self.assertNotContains(response, ">Adopt<")
@@ -61,7 +61,7 @@ class PredefinedHabitTests(HabitTestCase):
         template = HabitTemplate.objects.get(key="mostly-whole-foods")
         self.adopt(template, frequency="weekly")
         habit = Habit.objects.get()
-        self.assertEqual((habit.frequency, habit.times_per_week), ("weekly", 5))
+        self.assertEqual((habit.frequency, habit.times), ("weekly", 5))
 
     def test_adopting_twice_makes_one_habit(self):
         self.adopt()
@@ -82,19 +82,19 @@ class PredefinedHabitTests(HabitTestCase):
 
 class CreateHabitTests(HabitTestCase):
     def post(self, **data):
-        base = {"name": "Evening stretch", "priority": "good", "frequency": "weekly", "times_per_week": "4", "goal": ""}
+        base = {"name": "Evening stretch", "priority": "good", "frequency": "weekly", "times": "4", "goal": ""}
         base.update(data)
         return self.client.post(reverse("habits:new"), base)
 
     def test_form_has_the_fields_and_goal_is_optional(self):  # R14
         response = self.client.get(reverse("habits:new"))
-        for text in ["Create a habit", "Goal it supports", "(optional)", "No goal", "Habit name", "Priority", "P0", "Frequency", "Times a week"]:
+        for text in ["Create a habit", "Goal it supports", "(optional)", "No goal", ">Name<", "Priority", "P0", "Times", "per", ">Day<", ">Week<", ">Save<", ">Cancel<"]:
             self.assertContains(response, text)
 
     def test_create_without_a_goal(self):  # R14
         self.assertRedirects(self.post(), reverse("habits:setup"), fetch_redirect_response=False)
         habit = Habit.objects.get()
-        self.assertEqual((habit.name, habit.goal, habit.template, habit.status, habit.times_per_week), ("Evening stretch", None, None, "active", 4))
+        self.assertEqual((habit.name, habit.goal, habit.template, habit.status, habit.times), ("Evening stretch", None, None, "active", 4))
         self.assertEqual(habit.status_changes.count(), 1)
 
     def test_create_with_a_goal(self):  # R14
@@ -106,8 +106,22 @@ class CreateHabitTests(HabitTestCase):
         self.assertContains(self.post(name="  "), "Please give the habit a name.")
         self.assertEqual(Habit.objects.count(), 0)
 
-    def test_times_must_be_between_1_and_7(self):
-        self.assertContains(self.post(times_per_week="9"), "Choose between 1 and 7")
+    def test_times_can_be_large_for_a_count_goal(self):  # R14
+        self.post(name="Eat 30 different plants", times="30")
+        habit = Habit.objects.get()
+        self.assertEqual((habit.frequency, habit.times, habit.target_text), ("weekly", 30, "30 times a week"))
+
+    def test_times_can_be_more_than_once_a_day(self):  # R14
+        self.post(name="Stretch", frequency="daily", times="2")
+        self.assertEqual(Habit.objects.get().target_text, "2 times a day")
+
+    def test_times_must_be_a_sensible_number(self):
+        self.assertContains(self.post(times="0"), "Choose a number from 1 to 999.")
+        self.assertContains(self.post(times="1000"), "Choose a number from 1 to 999.")
+
+    def test_blank_times_follow_the_frequency(self):
+        self.post(times="", frequency="daily")
+        self.assertEqual(Habit.objects.get().times, 1)
 
     def test_custom_habits_look_like_predefined_ones(self):  # R15, R20
         self.make()
@@ -171,16 +185,17 @@ class DetailTests(HabitTestCase):
         response = self.client.get(reverse("habits:detail", args=[habit.pk]))
         self.assertContains(response, 'value="Strength training"')
         self.assertContains(response, reverse("goals:detail", args=[habit.goal.pk]))  # to the goal
-        self.assertContains(response, reverse("vision:my-vision"))  # to the identity
+        self.assertNotContains(response, "See your identity")  # the main menu does that
+        self.assertNotContains(response, "Habit name")  # the title is the name
         self.assertContains(response, "Status set to Active")
         self.assertContains(response, "Why it matters")
 
     def test_edit_saves_everything(self):  # R15
         habit = self.make()
         self.client.post(reverse("habits:detail", args=[habit.pk]), {
-            "name": "Stretch", "description": "Ten minutes", "priority": "must", "frequency": "weekly", "times_per_week": "5", "goal": ""})
+            "name": "Stretch", "description": "Ten minutes", "priority": "must", "frequency": "weekly", "times": "5", "goal": ""})
         habit.refresh_from_db()
-        self.assertEqual((habit.name, habit.description, habit.priority, habit.frequency, habit.times_per_week), ("Stretch", "Ten minutes", "must", "weekly", 5))
+        self.assertEqual((habit.name, habit.description, habit.priority, habit.frequency, habit.times), ("Stretch", "Ten minutes", "must", "weekly", 5))
 
     def test_edit_errors_keep_the_habit(self):
         habit = self.make()
@@ -223,3 +238,38 @@ class SetupFlowTests(HabitTestCase):
         response = self.client.get(reverse("habits:list"))
         self.assertContains(response, 'aria-label="Main"')
         self.assertNotContains(response, reverse("onboarding:finish"))
+
+
+class BackTests(HabitTestCase):
+    def test_back_leads_to_the_page_you_came_from(self):  # navigation
+        goal = Goal.objects.first()
+        habit = self.make(goal=goal)
+        referer = {"HTTP_REFERER": f"http://testserver{reverse('goals:detail', args=[goal.pk])}"}
+        response = self.client.get(reverse("habits:detail", args=[habit.pk]), **referer)
+        self.assertContains(response, f'class="back-link" href="{reverse("goals:detail", args=[goal.pk])}"')
+
+    def test_back_survives_a_failed_save_and_ends_the_visit_there(self):
+        goal = Goal.objects.first()
+        habit = self.make(goal=goal)
+        back = reverse("goals:detail", args=[goal.pk])
+        bad = self.client.post(reverse("habits:detail", args=[habit.pk]), {"back": back, "name": "", "priority": "good", "frequency": "daily"})
+        self.assertContains(bad, f'class="back-link" href="{back}"')
+        good = self.client.post(reverse("habits:detail", args=[habit.pk]), {"back": back, "name": "New", "priority": "good", "frequency": "daily"})
+        self.assertRedirects(good, back, fetch_redirect_response=False)
+
+    def test_back_ignores_other_sites(self):
+        habit = self.make()
+        response = self.client.get(reverse("habits:detail", args=[habit.pk]) + "?back=//evil.example/x")
+        self.assertNotContains(response, "evil.example")
+
+    def test_status_change_keeps_the_way_back(self):
+        habit = self.make()
+        response = self.client.post(reverse("habits:status", args=[habit.pk]), {"status": "paused", "back": "/goals/1/"})
+        self.assertRedirects(response, reverse("habits:detail", args=[habit.pk]) + "?back=/goals/1/", fetch_redirect_response=False)
+
+    def test_goal_screen_back_follows_the_referer(self):
+        goal = Goal.objects.first()
+        habit = self.make(goal=goal)
+        referer = {"HTTP_REFERER": f"http://testserver{reverse('habits:detail', args=[habit.pk])}"}
+        response = self.client.get(reverse("goals:detail", args=[goal.pk]), **referer)
+        self.assertContains(response, f'class="back-link" href="{reverse("habits:detail", args=[habit.pk])}"')

@@ -4,12 +4,14 @@
 <main class="screen setup">
   {% url 'vision:identity' as back %}{% include "_back.html" with url=back %}
   <div class="dots dots-top" aria-hidden="true"><span class="dot"></span><span class="dot is-active"></span><span class="dot"></span></div>
-  <h1>Your best self, bit by bit</h1>
+  <div class="screen-head">
+    <h1>Your best self, bit by bit</h1>
+    {% include "vision/_add.html" with adding=False %}
+  </div>
   <p>Define a vision to describe how you would like each part of your life to look like. Imagine everything you want, is possible, even if rough.</p>
   <div id="areas" class="areas">
     {% for card in cards %}{% include "vision/_area.html" with dimension=card.dimension description=card.description mode=card.mode %}{% endfor %}
   </div>
-  {% include "vision/_add.html" with adding=False %}
   <div class="spacer"></div>
   <div class="actions">
     <a class="btn-primary" href="{% url 'habits:setup' %}">Continue</a>

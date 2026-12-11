@@ -19,6 +19,14 @@ class Frequency:
     CHOICES = [(DAILY, "Daily"), (WEEKLY, "Weekly")]
 
 
+def target_text(frequency, times):
+    """How often, in words: "Every day", "2 times a day", "30 times a week"."""
+    unit = "day" if frequency == Frequency.DAILY else "week"
+    if frequency == Frequency.DAILY and times == 1:
+        return "Every day"
+    return f"{times} time{'s' if times != 1 else ''} a {unit}"
+
+
 class HabitTemplate(TimeStamped):
     """A predefined habit, stored as a record rather than in the code (R15)."""
 
@@ -68,7 +76,7 @@ class Habit(TimeStamped):
     description = models.TextField(blank=True)
     priority = models.CharField(max_length=8, choices=Priority.CHOICES, default=Priority.GOOD)
     frequency = models.CharField(max_length=8, choices=Frequency.CHOICES, default=Frequency.DAILY)
-    times_per_week = models.PositiveSmallIntegerField(default=3)
+    times = models.PositiveSmallIntegerField(default=1, help_text="Target number of times per day or per week.")
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=ACTIVE)
     archived_at = models.DateTimeField(null=True, blank=True)
 
@@ -77,7 +85,7 @@ class Habit(TimeStamped):
 
     @property
     def target_text(self):
-        return "Every day" if self.frequency == Frequency.DAILY else f"{self.times_per_week} times a week"
+        return target_text(self.frequency, self.times)
 
 
 class HabitStatusChange(TimeStamped):

@@ -2,23 +2,23 @@
 {% block title %}{{ goal.title }} | PrepiBud{% endblock %}
 {% block content %}
 <main class="screen{% if has_menu %} has-menu{% endif %}">
-  <a class="back" href="{{ back_url }}">&larr; Back</a>
+  {% include "_back.html" with url=back_url %}
   <div class="detail-head">
     <h1>Goal</h1>
-    <a class="icon-btn head-icon" href="{% url 'goals:detail' goal.pk %}?remove=1" aria-label="Remove goal">&#128465;</a>
+    <a class="icon-btn head-icon" href="{% url 'goals:detail' goal.pk %}?remove=1&back={{ back_url|urlencode }}" aria-label="Remove goal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   </div>
   {% if removing %}
   <div class="confirm" role="alertdialog" aria-label="Remove goal">
     <p>Remove this goal? Your history is kept.</p>
     <form method="post" action="{% url 'goals:remove' goal.pk %}" class="row-end">
-      {% csrf_token %}
-      <a class="btn-text" href="{% url 'goals:detail' goal.pk %}">Keep it</a>
+      {% csrf_token %}<input type="hidden" name="back" value="{{ back_url }}">
+      <a class="btn-text" href="{% url 'goals:detail' goal.pk %}?back={{ back_url|urlencode }}">Keep it</a>
       <button type="submit" class="btn-primary">Remove</button>
     </form>
   </div>
   {% endif %}
   <form method="post" class="goal-form">
-    {% csrf_token %}
+    {% csrf_token %}<input type="hidden" name="back" value="{{ back_url }}">
     <div class="form-row">
       <label class="field-label" for="id_dimension">Area of life</label>
       <select name="dimension" id="id_dimension" class="field">

@@ -29,6 +29,14 @@
   </form>
   <div class="area-goals">
     <span class="group-title">Goals for this area</span>
+    <form class="add-goal" hx-post="{% url 'goals:add' dimension.pk %}" hx-target="#area-{{ dimension.pk }}" hx-swap="outerHTML">
+      <label class="visually-hidden" for="new-goal-{{ dimension.pk }}">Add a goal</label>
+      <input id="new-goal-{{ dimension.pk }}" name="title" type="text" class="field add-goal-input" placeholder="Add a goal" autocomplete="off" enterkeyhint="done">
+      <button type="submit" class="icon-add" aria-label="Add goal">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </button>
+    </form>
+    {% if goal_error %}<p class="error" role="alert">{{ goal_error }}</p>{% endif %}
     {% for goal in dimension.active_goals %}
     <div class="goal-item">
       <a class="goal-link" href="{% url 'goals:detail' goal.pk %}">
@@ -43,14 +51,6 @@
       </a>
     </div>
     {% endfor %}
-    <form class="add-goal" hx-post="{% url 'goals:add' dimension.pk %}" hx-target="#area-{{ dimension.pk }}" hx-swap="outerHTML">
-      <label class="visually-hidden" for="new-goal-{{ dimension.pk }}">Add a goal</label>
-      <input id="new-goal-{{ dimension.pk }}" name="title" type="text" class="field add-goal-input" placeholder="Add a goal" autocomplete="off" enterkeyhint="done">
-      <button type="submit" class="icon-add" aria-label="Add goal">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-      </button>
-    </form>
-    {% if goal_error %}<p class="error" role="alert">{{ goal_error }}</p>{% endif %}
   </div>
   {% endif %}
   {% elif mode == "rename" %}

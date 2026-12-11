@@ -15,6 +15,7 @@ A friendly planner for your whole-life routine, from your life vision to goals a
 ## Rules
 - Any model change updates `docs/data-model.mmd` in the same commit.
 - Removing means archiving (`archived_at`). Never hard-delete user content.
+- The actions of a screen (add, edit, remove) sit at its top right, so nobody has to scroll to find them. Back leads to the page the user came from.
 - Work on a branch, small commits, tests with each feature. Open a PR only when something works.
 
 ## Commands

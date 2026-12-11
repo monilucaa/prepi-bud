@@ -1,41 +1,48 @@
 {% csrf_token %}
+<input type="hidden" name="back" value="{{ back_url }}">
 <div class="form-row">
-  <label class="field-label" for="id_goal">Goal it supports <span class="optional">(optional)</span></label>
+  <div class="label-row">
+    <label class="field-label" for="id_goal">Goal it supports <span class="optional">(optional)</span></label>
+    {% if habit and habit.goal %}<a class="link-sm" href="{% url 'goals:detail' habit.goal.pk %}">Open goal</a>{% endif %}
+  </div>
   <select name="goal" id="id_goal" class="field">
     <option value="">No goal</option>
     {% for value, label in form.fields.goal.choices %}{% if value != "" %}<option value="{{ value }}" {% if form.goal.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}
   </select>
 </div>
+{% if with_name %}
 <div class="form-row">
-  <label class="field-label" for="id_name">Habit name</label>
+  <label class="field-label" for="id_name">Name</label>
   <input id="id_name" name="name" type="text" class="field field-accent" placeholder="e.g. Evening stretch" value="{{ form.name.value|default:'' }}" autocomplete="off">
   {% for e in form.name.errors %}<p class="error" role="alert">{{ e }}</p>{% endfor %}
 </div>
+{% endif %}
 <div class="form-row">
   <label class="field-label" for="id_description">Description <span class="optional">(optional)</span></label>
   <textarea id="id_description" name="description" rows="2" class="field">{{ form.description.value|default:'' }}</textarea>
 </div>
-<div class="form-row">
+<div class="inline-row">
   <span class="field-label">Priority</span>
-  <div class="segmented" role="radiogroup">
+  <div class="segmented segmented-sm" role="radiogroup" aria-label="Priority. P0 matters most, P2 is nice to have.">
     {% for value, label in form.fields.priority.choices %}
     <input type="radio" id="prio-{{ value }}" name="priority" value="{{ value }}" {% if form.priority.value == value or not form.priority.value and value == "good" %}checked{% endif %}>
-    <label for="prio-{{ value }}">{{ label }}</label>
+    <label for="prio-{{ value }}" title="{% if value == 'must' %}Matters most{% elif value == 'nice' %}Nice to have{% else %}Good to have{% endif %}">{{ label }}</label>
     {% endfor %}
   </div>
-  <p class="hint">P0 matters most, P2 is nice to have.</p>
 </div>
-<div class="form-row freq-form">
-  <span class="field-label">Frequency</span>
-  <div class="segmented" role="radiogroup">
-    <input type="radio" id="freq-daily" name="frequency" value="daily" {% if form.frequency.value == "daily" %}checked{% endif %}>
-    <label for="freq-daily">Daily</label>
-    <input type="radio" id="freq-weekly" name="frequency" value="weekly" {% if form.frequency.value != "daily" %}checked{% endif %}>
-    <label for="freq-weekly">Weekly</label>
+<div class="inline-row repeat-row">
+  <label class="field-label" for="id_times">Times</label>
+  <div class="repeat-controls">
+    <input id="id_times" name="times" type="number" min="1" max="999" inputmode="numeric" class="field times-field" value="{{ form.times.value|default:1 }}">
+    <span class="per">per</span>
+    <select name="frequency" id="id_frequency" class="field freq-select" aria-label="Day or week">
+      <option value="daily" {% if form.frequency.value == "daily" or not form.frequency.value %}selected{% endif %}>Day</option>
+      <option value="weekly" {% if form.frequency.value == "weekly" %}selected{% endif %}>Week</option>
+    </select>
   </div>
-  <div class="times-row">
-    <label class="field-label" for="id_times_per_week">Times a week</label>
-    <input id="id_times_per_week" name="times_per_week" type="number" min="1" max="7" inputmode="numeric" class="field times-field" value="{{ form.times_per_week.value|default:3 }}">
-  </div>
-  {% for e in form.times_per_week.errors %}<p class="error" role="alert">{{ e }}</p>{% endfor %}
+</div>
+{% for e in form.times.errors %}<p class="error" role="alert">{{ e }}</p>{% endfor %}
+<div class="row-end form-actions">
+  <a class="btn-text" href="{{ back_url }}">Cancel</a>
+  <button type="submit" class="btn-primary btn-save">Save</button>
 </div>

@@ -5,11 +5,7 @@
   {% include "_back.html" with url=back_url %}
   <h1>{{ title }}</h1>
   <form method="post" class="goal-form">
-    {% include "habits/_fields.html" %}
-    <div class="actions">
-      <button type="submit" class="btn-primary">{{ submit }}</button>
-      <a class="btn-text skip" href="{{ back_url }}">Cancel</a>
-    </div>
+    {% include "habits/_fields.html" with with_name=True %}
   </form>
 </main>
 {% if has_menu %}{% include "_menu.html" with active="habits" %}{% endif %}

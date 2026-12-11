@@ -31,7 +31,7 @@
       <input type="radio" id="freq-{{ item.key }}-weekly" name="frequency" value="weekly" {% if item.frequency == "weekly" %}checked{% endif %}>
       <label for="freq-{{ item.key }}-weekly">Weekly</label>
     </div>
-    <span class="habit-target">{% if item.frequency == "daily" %}Every day{% else %}{{ item.times_per_week }} times a week{% endif %}</span>
+    <span class="habit-target">{{ item.target }}</span>
     {% if not item.habit %}<span class="spacer-x"></span><button type="submit" class="btn-primary btn-sm">Adopt</button>{% endif %}
   </form>
 

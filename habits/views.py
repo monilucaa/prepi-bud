@@ -1,7 +1,10 @@
+from urllib.parse import quote
+
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_POST
 
+from core.navigation import back_url
 from core.services import get_default_user
 
 from . import services
@@ -73,17 +76,19 @@ def habit_status(request, pk):
         return render(request, "habits/_card.html", {"item": services.card(habit.template, habit, user)}, status=400)
     if request.headers.get("HX-Request"):
         return _card_response(request, user, habit=habit)
-    return redirect("habits:detail", pk=habit.pk)
+    back = request.POST.get("back", "")
+    return redirect(reverse("habits:detail", args=[habit.pk]) + (f"?back={quote(back)}" if back else ""))
 
 
 def habit_new(request):
     """Create your own habit (R14, R15)."""
     user = get_default_user()
     form = HabitForm(request.POST or None, user=user)
+    back = back_url(request, _list_url(user))
     if request.method == "POST" and form.is_valid():
         services.create_habit(user, **{k: v for k, v in form.cleaned_data.items()})
-        return redirect(_list_url(user))
-    return render(request, "habits/form.html", _form_context(user, form, title="Create a habit", submit="Save habit"))
+        return redirect(back)
+    return render(request, "habits/form.html", _form_context(user, form, back, title="Create a habit"))
 
 
 def habit_detail(request, pk):
@@ -91,10 +96,11 @@ def habit_detail(request, pk):
     user = get_default_user()
     habit = _habit_or_404(user, pk)
     form = HabitForm(request.POST or None, instance=habit, user=user)
+    back = back_url(request, _list_url(user))
     if request.method == "POST" and form.is_valid():
         form.save()
-        return redirect(_list_url(user))
-    context = _form_context(user, form, title=habit.name, submit="Save changes")
+        return redirect(back)
+    context = _form_context(user, form, back, title=habit.name)
     context.update({
         "habit": habit, "history": services.history(habit), "removing": request.GET.get("remove") == "1",
         "evidence": list(habit.template.evidence.all()) if habit.template_id else [],
@@ -107,8 +113,8 @@ def habit_detail(request, pk):
 def habit_remove(request, pk):
     user = get_default_user()
     services.archive_habit(_habit_or_404(user, pk))
-    return redirect(_list_url(user))
+    return redirect(back_url(request, _list_url(user)))
 
 
-def _form_context(user, form, title, submit):
-    return {"form": form, "title": title, "submit": submit, "has_menu": user.has_completed_onboarding, "back_url": _list_url(user)}
+def _form_context(user, form, back, title):
+    return {"form": form, "title": title, "has_menu": user.has_completed_onboarding, "back_url": back}

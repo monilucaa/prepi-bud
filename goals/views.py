@@ -3,6 +3,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from core.navigation import back_url
 from core.services import get_default_user
 from vision import services as vision_services
 from vision.models import Dimension
@@ -47,11 +48,11 @@ def goal_add(request, dimension_pk):
     })
 
 
-def _goal_context(goal, user, **extra):
+def _goal_context(goal, user, back=None, **extra):
     return {
         "goal": goal,
         "has_menu": user.has_completed_onboarding,
-        "back_url": _vision_url(user, goal.dimension),
+        "back_url": back or _vision_url(user, goal.dimension),
         "statuses": Goal.STATUS_CHOICES,
         "history": services.history(goal),
         "habits": goal.habits.filter(archived_at__isnull=True),
@@ -65,11 +66,12 @@ def goal_detail(request, pk):
     user = get_default_user()
     goal = _goal_or_404(user, pk)
     form = GoalForm(request.POST or None, instance=goal, user=user)
+    back = back_url(request, _vision_url(user, goal.dimension))
     if request.method == "POST" and form.is_valid():
         goal = form.save()
-        return redirect(_vision_url(user, goal.dimension))
+        return redirect(back)
     return render(request, "goals/detail.html", _goal_context(
-        goal, user, form=form, removing=request.GET.get("remove") == "1"))
+        goal, user, back=back, form=form, removing=request.GET.get("remove") == "1"))
 
 
 @require_POST
@@ -77,7 +79,7 @@ def goal_remove(request, pk):
     user = get_default_user()
     goal = _goal_or_404(user, pk)
     services.archive_goal(goal)
-    return redirect(_vision_url(user, goal.dimension))
+    return redirect(back_url(request, _vision_url(user, goal.dimension)))
 
 
 def _activity(request, goal, status=200, **extra):

@@ -3,7 +3,7 @@ from django.utils import timezone
 
 from goals.models import Goal
 
-from .models import Frequency, Habit, HabitStatusChange, HabitTemplate, Priority
+from .models import Frequency, Habit, HabitStatusChange, HabitTemplate, Priority, target_text
 
 
 def _start(habit):
@@ -26,7 +26,11 @@ def sample_goal_for(user, template):
     return available_goals(user).filter(title=template.sample_goal_title).first()
 
 
-def adopt(user, template, frequency=None, times_per_week=None):
+def _default_times(template, frequency):
+    return 1 if frequency == Frequency.DAILY else template.target
+
+
+def adopt(user, template, frequency=None):
     """Adopt a predefined habit: it starts active, linked to its sample goal when there is one (R16, R33)."""
     existing = active_habits(user).filter(template=template).first()
     if existing:
@@ -35,7 +39,7 @@ def adopt(user, template, frequency=None, times_per_week=None):
     habit = Habit.objects.create(
         user=user, template=template, goal=sample_goal_for(user, template), name=template.name,
         description=template.description, priority=template.priority, frequency=frequency,
-        times_per_week=times_per_week or template.target,
+        times=_default_times(template, frequency),
     )
     return _start(habit)
 
@@ -61,7 +65,9 @@ def set_frequency(habit, frequency):
     if frequency not in dict(Frequency.CHOICES):
         raise ValueError("Unknown frequency.")
     habit.frequency = frequency
-    habit.save(update_fields=["frequency", "updated_at"])
+    if habit.template_id:
+        habit.times = _default_times(habit.template, frequency)
+    habit.save(update_fields=["frequency", "times", "updated_at"])
 
 
 def archive_habit(habit):
@@ -89,13 +95,15 @@ def card(template, habit, user=None):
         return {
             "key": f"t{template.pk}", "template": template, "habit": None, "name": template.name,
             "description": template.description, "goal": goal, "priority": template.priority,
-            "frequency": template.frequency, "times_per_week": template.target, "status": "new",
+            "frequency": template.frequency, "times": _default_times(template, template.frequency), "status": "new",
+            "target": target_text(template.frequency, _default_times(template, template.frequency)),
             "evidence": list(template.evidence.all()),
         }
     return {
         "key": f"h{habit.pk}", "template": habit.template, "habit": habit, "name": habit.name,
         "description": habit.description, "goal": habit.goal, "priority": habit.priority,
-        "frequency": habit.frequency, "times_per_week": habit.times_per_week, "status": habit.status,
+        "frequency": habit.frequency, "times": habit.times, "status": habit.status,
+        "target": habit.target_text,
         "evidence": list(habit.template.evidence.all()) if habit.template_id else [],
     }
 
