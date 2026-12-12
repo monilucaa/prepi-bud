@@ -4,7 +4,7 @@
     <button type="button" class="area-toggle" aria-expanded="{% if mode == 'open' %}true{% else %}false{% endif %}"
             hx-get="{% url 'vision:area' dimension.pk %}{% if mode == 'closed' %}?open=1{% endif %}" hx-target="#area-{{ dimension.pk }}" hx-swap="outerHTML">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="{% if mode == 'open' %}M4 10l4-4 4 4{% else %}M4 6l4 4 4-4{% endif %}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>{{ dimension.name }}</span>
+      <span class="habit-toggle-text"><span class="habit-name">{{ dimension.name }}</span><span class="habit-sub">{% with n=dimension.active_goals|length %}{% if n %}{{ n }} goal{{ n|pluralize }}{% else %}No goals yet{% endif %}{% endwith %}</span></span>
     </button>
     {% if mode == "closed" and description %}
     <svg class="saved-check" width="18" height="18" viewBox="0 0 24 24" fill="none" role="img" aria-label="Saved"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
