@@ -47,21 +47,21 @@ Skills applied: `product-management:write-spec`.
 - See this week's progress and a clearly labelled, non-clickable "coming soon" strip (R25).
 - With no habits adopted, see a prompt to adopt or create one (R26).
 
-**Job 5. Progress: "As a user, I want to see how I am doing, so I stay motivated and can see that my effort adds up."**
+**Job 5. Progress: "As a user, I want to see how consistent I am with my habits and how my goals are moving, so I stay motivated."**
 
-- Open Progress from the main menu and see, first, a short encouraging message from the mascot that reflects how the week went, followed by days active this week and one or two positive highlights, such as "You completed Strength training 11 times" (R35, R36).
-- See every active habit with its completions over the last 4 weeks, in a small week-by-week view, and switch the range to 1 week, 12 weeks or all time (R27).
-- See each weekly habit's result per calendar week against its target, for example "3 of 3" (R27).
-- See below the habits the goals: how many are new, in progress, achieved, paused and dropped, overall and per area of life, and each goal's latest update with its date (R37).
-- Open the log of any habit to see its entries by date (R22, R38).
+- Open Progress from the main menu and see, at the top, a short encouraging mascot message and a one-line identity reminder (R35).
+- See a colour-coded week (each day) and a colour-coded month (each day, and each week's total) showing how many of the habits due were achieved, always with the numbers next to the colours (R40).
+- See the habits grouped by priority (P0, P1, P2) with each one's consistency over the last 4 weeks at a glance, and expand a habit to see its weeks, its days and its log, without leaving the screen (R27, R38).
+- See the goals with a "move of the needle": the progress of each measurable goal and how much it moved in the last 4 weeks, and a special highlight when a goal is achieved (R37, R41).
+- See "days active this week", a comparison with last week and positive highlights (R36).
 - With nothing recorded yet, see a friendly empty state that points to Today (R39).
 
 **Throughout the app**
 
-- After setup, a main menu with Today, My vision, Habits and Progress is on every screen. My vision is where the identity, the areas of life and their goals are viewed and edited. Progress shows how the user is doing (R32, R27).
+- After setup, a main menu with Today, My vision, Habits and Progress is on every screen. My vision is where the identity, the areas of life and their goals are viewed and edited. Progress shows how consistent the user is and how the goals are moving (R32, R27).
 - Every edit to the identity statement or an area's description keeps an earlier dated version that can be viewed, and changes nothing else (R6).
 - Everything is saved, and works at 360 px and at desktop width (R29 to R31).
-- *Not in the MVP:* goal progress percentages, "on track" and the headline goal progress rate (they stay in the success measures and come after the MVP), charts of goal values over time, and filtering goals by status (R11).
+- *Not in the MVP:* charts of goal values over time, goal priorities, and filtering goals by status (R11).
 
 ## Requirements
 
@@ -123,12 +123,14 @@ Skills applied: `product-management:write-spec`.
 - **R25.** Today's plan has a small view of this week's progress and a clearly labelled "coming soon" strip. No control in it is clickable until the feature exists.
 - **R26.** When the user has no habits adopted, Today's plan shows a prompt to adopt or create a habit.
 - **R34.** Today's plan has one "Done for today" button, separate from the habit check-offs (it does not tick any habit, and ticking every habit does not press it). Pressing it closes that day, and a second press reopens it. A closed day is marked in the week strip. The same button reads "Done for the day" on a past day. Each closing is saved with its date.
-- **R27.** **Habit progress over time.** The Progress screen lists every active, paused or done habit with its completions over a selectable range: the last 4 weeks by default, with 1 week, 12 weeks and all time as the other choices. A daily habit shows each day as done or not (for a counted habit, the day's count), grouped by calendar week with weeks starting on Monday. A weekly habit shows each week as "completed of target", for example "3 of 3". Only days up to today are shown, and a habit shows from the day it was adopted. Cancelled and removed habits are not listed, but their history is kept.
-- **R35.** **Mascot message.** The top of Progress has a short, kind message with the strawberry that reflects the current calendar week. It is chosen from a small fixed set by how many of the days so far had any activity: none, some, most or all (for example "A fresh start is waiting on Today"). It never mentions failure, missed days or broken streaks, and an empty week gets an invitation, not a reproach.
-- **R36.** **Days active and highlights.** Progress shows "days active this week" (a day counts when it has a check-off, a gratitude entry or a goal update, as in the staying-engaged measure), and up to two highlights computed from the last 4 weeks, such as "You completed Strength training 11 times". Highlights state only things that happened and are hidden when there is nothing positive to say. No streak is shown and no number is ever shown as a loss.
-- **R37.** **Goal overview.** Progress shows the number of goals by status (new, in progress, achieved, paused, dropped), overall and per area of life, and for each active goal its latest update (date and note) when it has one. Each goal links to its page. This version does not calculate goal percentages, "on track" or the headline goal progress rate.
-- **R38.** **Habit log.** From a habit on Progress, the user can open its log: the entries and counts by date, newest first. For the gratefulness habit the entries are the reasons the user wrote. The user can edit or remove entries from there as on Today (R22).
-- **R39.** **Empty state.** With no habits adopted, or nothing recorded yet, Progress shows a friendly message and a link to Today or to Habits, and no empty charts.
+- **R27.** **Habit consistency.** Progress lists the user's active, paused and done habits grouped by priority (P0, then P1, then P2). Each shows its completions in the last 4 weeks at a glance: one small cell per calendar week (weeks start on Monday), coloured by the share of its target reached, with the figure ("3 of 3") beside it. Expanding a habit, in place, shows the same for 1 week, 4 weeks (default), 12 weeks or all time, and its days as done or not (a counted habit shows the day's count), and links to its log (R38). A habit shows from the day it was adopted, only days up to today are shown, and cancelled or removed habits are not listed but their history is kept.
+- **R35.** **Mascot message and identity.** The top of Progress has a short, kind message with the strawberry, chosen from a small fixed set by how many of the days so far this week had any activity (none, some, most, all), and the user's identity statement as a one-line reminder. The message never mentions failure, missed days or broken streaks. An empty week gets an invitation, not a reproach.
+- **R36.** **Days active, comparison and highlights.** Progress shows "days active this week" (a day counts when it has a check-off, a gratitude entry or a goal update, as in the staying-engaged measure), the week's consistency next to last week's ("up 10 points" or "same as last week", never framed as a loss), and up to two positive highlights from the last 4 weeks, such as "You completed Strength training 11 times" or "Your best week so far". Highlights are hidden when there is nothing positive to say. No streak is shown.
+- **R37.** **Goal progress.** Progress shows the goals by area of life, in the order of the life vision, as there is no goal priority. Each goal shows its status. A goal with a number shows its progress as in "Goal progress, how it is calculated" (for example "75% · 52 to 50 kg") and how it moved in the last 4 weeks (for example "up 25 points"), with an "ahead", "on track" or "behind" label when it has a target date. Behind is information, not failure. A goal without a number shows its status and its latest update. At the top of the goals there is the summary of the success measures: scored goals achieved or on track, out of all scored goals, with the status counts always next to it. Expanding a goal, in place, shows its updates in date order and a link to its page.
+- **R38.** **Habit log.** An expanded habit shows its log, newest first: entries and counts by date. For the gratefulness habit the entries are the reasons the user wrote, and they can be edited or removed there as on Today (R22).
+- **R39.** **Empty state.** With no habits adopted, or nothing recorded yet, Progress shows a friendly message and a link to Today or to Habits, and no empty calendars.
+- **R40.** **Colour-coded weeks and months.** Progress shows the current week as 7 days, and the current month as a calendar, one square per day. A day's colour comes from the share of the daily habits due that day that were achieved: no habit due or a future day is plain, none achieved is the lightest, then partly, mostly and all achieved in growing strength. Each week row of the month also shows the week's consistency, which is the success measure (completed over due, capped at the due amount, over all habits, with the must-haves counted in the headline). Colour is never the only signal: every square carries its number ("4/5") or an accessible label, and the colours differ in lightness. Days the user closed with "Done for today" (R34) have a small mark. The user can tap an earlier day to open it on Today.
+- **R41.** **Goal achieved highlight.** When a goal is achieved, it is highlighted on Progress with a celebration card at the top of the goals (the goal, its area, the date it was achieved and the days it took), shown for 4 weeks after the date and kept in the goal's history. The same moment is marked in the month calendar on the day.
 - **R28.** From any habit the user can reach its goal (when it has one), the goal's dimension. The identity statement is one tap away in My vision on the main menu. From any goal the user can reach its habits.
 
 ### Navigation
@@ -197,7 +199,7 @@ Principles:
 
 ### Goal progress, how it is calculated
 
-*The Progress screen in the MVP does not show this calculation (R37). The founder works out the north-star rate from the goal data for the one-month test, and showing it in the app is a later step.*
+*Progress shows these calculations (R37).*
 
 Each goal shows its own progress. The headline rate is the one number that summarises them, and the status counts are always shown beside it.
 
