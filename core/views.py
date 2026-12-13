@@ -20,26 +20,17 @@ def home(request):
 
 
 def today(request):
-    """Today's plan. For now: the date, the identity and the week. Habits arrive in a later slice (R23, R24)."""
+    """Today's plan: the identity, the day's habits, this week and closing the day (R21 to R26, R34)."""
+    from habits import checkins
+    from habits.views import parse_day
+
     user = get_default_user()
-    today_ = timezone.localdate()
-    monday = today_ - timedelta(days=today_.weekday())
-    week = [
-        {"label": (monday + timedelta(days=i)).strftime("%a"), "is_today": monday + timedelta(days=i) == today_}
-        for i in range(7)
-    ]
-    return render(
-        request,
-        "core/today.html",
-        {"date_label": f"{today_:%A}, {today_.day} {today_:%B}", "identity": current_identity(user), "week": week},
-    )
-
-
-def habits(request):
-    """Placeholder until the habits screens are built (Job 3)."""
-    return render(request, "core/placeholder.html", {
-        "active": "habits", "title": "Habits",
-        "text": "Your habits will live here: the daily and weekly things that move you towards your goals. They come in the next step of the build.",
+    day = parse_day(request.GET.get("day"))
+    return render(request, "core/today.html", {
+        "date_label": f"{day:%A}, {day.day} {day:%B}",
+        "title": "Today's plan" if day == checkins.today() else f"{day:%A}'s plan",
+        "identity": current_identity(user),
+        "plan": checkins.plan(user, day),
     })
 
 

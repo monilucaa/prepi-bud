@@ -15,6 +15,7 @@ INSTALLED_APPS = [
     "core",
     "vision",
     "goals",
+    "habits",
     "onboarding",
 ]
 

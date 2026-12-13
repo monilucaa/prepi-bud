@@ -4,7 +4,7 @@
     <button type="button" class="area-toggle" aria-expanded="{% if mode == 'open' %}true{% else %}false{% endif %}"
             hx-get="{% url 'vision:area' dimension.pk %}{% if mode == 'closed' %}?open=1{% endif %}" hx-target="#area-{{ dimension.pk }}" hx-swap="outerHTML">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="{% if mode == 'open' %}M4 10l4-4 4 4{% else %}M4 6l4 4 4-4{% endif %}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>{{ dimension.name }}</span>
+      <span class="habit-toggle-text"><span class="habit-name">{{ dimension.name }}</span><span class="habit-sub">{% with n=dimension.active_goals|length %}{% if n %}{{ n }} goal{{ n|pluralize }}{% else %}No goals yet{% endif %}{% endwith %}</span></span>
     </button>
     {% if mode == "closed" and description %}
     <svg class="saved-check" width="18" height="18" viewBox="0 0 24 24" fill="none" role="img" aria-label="Saved"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -29,11 +29,20 @@
   </form>
   <div class="area-goals">
     <span class="group-title">Goals for this area</span>
+    <form class="add-goal" hx-post="{% url 'goals:add' dimension.pk %}" hx-target="#area-{{ dimension.pk }}" hx-swap="outerHTML">
+      <label class="visually-hidden" for="new-goal-{{ dimension.pk }}">Add a goal</label>
+      <input id="new-goal-{{ dimension.pk }}" name="title" type="text" class="field add-goal-input" placeholder="Add a goal" autocomplete="off" enterkeyhint="done">
+      <button type="submit" class="icon-add" aria-label="Add goal">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </button>
+    </form>
+    {% if goal_error %}<p class="error" role="alert">{{ goal_error }}</p>{% endif %}
     {% for goal in dimension.active_goals %}
     <div class="goal-item">
       <a class="goal-link" href="{% url 'goals:detail' goal.pk %}">
         <span class="goal-link-title">{{ goal.title }}</span>
         {% if goal.status != "new" %}<span class="badge">{{ goal.get_status_display }}</span>{% endif %}
+        <span class="habit-count" title="Active habits supporting this goal" aria-label="{{ goal.habit_count }} active habit{{ goal.habit_count|pluralize }}">{{ goal.habit_count }}</span>
       </a>
       <a class="icon-btn" href="{% url 'goals:detail' goal.pk %}" aria-label="Edit goal {{ goal.title }}">
         <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 14l1-3.5L11.5 2l2.5 2.5L5.5 13 2 14z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
@@ -43,14 +52,6 @@
       </a>
     </div>
     {% endfor %}
-    <form class="add-goal" hx-post="{% url 'goals:add' dimension.pk %}" hx-target="#area-{{ dimension.pk }}" hx-swap="outerHTML">
-      <label class="visually-hidden" for="new-goal-{{ dimension.pk }}">Add a goal</label>
-      <input id="new-goal-{{ dimension.pk }}" name="title" type="text" class="field add-goal-input" placeholder="Add a goal" autocomplete="off" enterkeyhint="done">
-      <button type="submit" class="icon-add" aria-label="Add goal">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
-      </button>
-    </form>
-    {% if goal_error %}<p class="error" role="alert">{{ goal_error }}</p>{% endif %}
   </div>
   {% endif %}
   {% elif mode == "rename" %}

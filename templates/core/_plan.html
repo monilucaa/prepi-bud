@@ -1,0 +1,51 @@
+<div id="plan" class="plan">
+  {% if plan_error %}<p class="error" role="alert">{{ plan_error }}</p>{% endif %}
+  {% if not plan.has_habits %}
+  <div class="card empty-card">
+    <p class="lead">No habits for today yet</p>
+    <p>Adopt or create a habit and it shows up here so you can tick it off. Each one shows the goal it supports.</p>
+    <a class="link" href="{% url 'habits:list' %}">Go to habits</a>
+  </div>
+  {% endif %}
+  {% if plan.daily %}
+  <div class="plan-list">
+    {% for item in plan.daily %}{% include "core/_plan_item.html" %}{% endfor %}
+  </div>
+  {% endif %}
+  {% if plan.weekly %}
+  <details class="week-habits">
+    <summary>
+      <span class="week-title">This week</span>
+      <span class="week-summary">{{ plan.weekly_summary }}</span>
+      <svg class="h-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </summary>
+    <div class="plan-list inner">
+      {% for item in plan.weekly %}{% include "core/_plan_item.html" %}{% endfor %}
+    </div>
+  </details>
+  {% endif %}
+
+  <div class="week">
+    <div class="week-head">
+      <span class="field-label">Your week so far</span>
+      {% if not plan.is_today %}<a class="link-sm" href="{% url 'core:today' %}">Back to today</a>{% endif %}
+    </div>
+    <div class="week-days">
+      {% for d in plan.strip %}
+        {% if d.future %}
+        <span class="week-day is-future" aria-disabled="true"><span class="week-dot"></span>{{ d.label }}</span>
+        {% else %}
+        <a class="week-day{% if d.selected %} is-selected{% endif %}{% if d.closed %} is-closed{% endif %}{% if d.is_today %} is-today{% endif %}" href="{% url 'core:today' %}?day={{ d.iso }}"{% if d.selected %} aria-current="date"{% endif %}><span class="week-dot"></span>{{ d.label }}</a>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="coming-soon" aria-disabled="true"><span class="soon-tag">Coming soon</span><span>New ways to look back on your week</span></div>
+
+  <button type="button" class="day-done{% if plan.closed %} is-closed{% endif %}" aria-pressed="{% if plan.closed %}true{% else %}false{% endif %}"
+    hx-post="{% url 'habits:plan-close' %}" hx-vals='{"day": "{{ plan.iso }}"}' hx-target="#plan" hx-swap="outerHTML">
+    {% if plan.closed %}<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endif %}
+    {% if plan.is_today %}Done for today{% else %}Done for the day{% endif %}
+  </button>
+</div>

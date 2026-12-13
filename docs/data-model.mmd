@@ -78,13 +78,13 @@ erDiagram
     HABIT {
         int id PK
         int user_id FK
-        int goal_id FK
+        int goal_id FK "optional, null when the habit has no goal"
         int template_id FK "null for custom"
         string name
         text description
         string priority "must, good, nice"
         string frequency "daily, weekly, later monthly or yearly"
-        int target "times per period"
+        int times "target times per period, for example 2 a day or 30 a week"
         string status "active, paused, done, cancelled"
         datetime archived_at
     }
@@ -97,8 +97,8 @@ erDiagram
     HABIT_LOG {
         int id PK
         int habit_id FK
-        date logged_on
-        bool done
+        date logged_on "one row per habit per day"
+        int count "1 for a tick, more for a counted habit, 0 after undo"
     }
     LOG_ENTRY {
         int id PK
@@ -114,7 +114,7 @@ erDiagram
     DIMENSION ||--o{ GOAL : contains
     GOAL ||--o{ GOAL_STATUS_CHANGE : "status history"
     GOAL ||--o{ GOAL_UPDATE : "progress notes"
-    GOAL ||--o{ HABIT : "served by"
+    GOAL |o--o{ HABIT : "may be served by"
     HABIT_TEMPLATE ||--o{ HABIT_EVIDENCE : "backed by"
     HABIT_TEMPLATE ||--o{ HABIT : "adopted as"
     HABIT ||--o{ HABIT_STATUS_CHANGE : "status history"
