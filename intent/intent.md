@@ -19,7 +19,7 @@ Concretely, the MVP lets the user:
 1. **Define their identity, vision and goals** across all dimensions of life, so that habits can be derived from them.
 2. **See where their habits come from.** Every habit they track is visibly linked to a goal, which belongs to a dimension of their vision, which rests on their identity statement.
 3. **Adopt predefined habits.** Two physical-health habits and one gratefulness practice are offered, each linked to a sample goal. The must-haves are highlighted and preselected, and each habit cites the studies behind it.
-4. **See this week's progress on Today.** The founder will test this over about one month. A fuller progress view over time comes after the MVP.
+4. **See this week's progress on Today, and how they are doing on a Progress screen.** Seeing progress is what keeps users motivated, so Progress is part of the MVP: habits over the last weeks, days active, positive highlights, and a goal overview. The founder will test this over about one month.
 
 How this works:
 
@@ -49,7 +49,7 @@ Success measures will be defined in the spec.
 - **Evidence:** every predefined habit must reference the studies that explain why it matters.
 - **Safety:** general lifestyle guidance, not medical advice. No pre-filled numeric body targets. Adults only.
 - **Privacy:** only the founder's own data in this MVP, kept on their computer, so full GDPR compliance is deferred. Free text may mention other people, and the terms should say so. Before friends or other users join, legal advice is needed, because the product will launch in Europe and health-related data is sensitive.
-- **Not in this MVP:** priorities among dimensions, sleep, a daily mood or wellbeing check-in, a progress view over time, notifications, calorie or food logging, meal planning, biomarkers, tracking social connections, integrations, an AI buddy.
+- **Not in this MVP:** priorities among dimensions, sleep, a daily mood or wellbeing check-in, goal progress percentages and the headline goal progress rate, notifications, calorie or food logging, meal planning, biomarkers, tracking social connections, integrations, an AI buddy.
 
 ## Open questions
 

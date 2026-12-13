@@ -47,12 +47,21 @@ Skills applied: `product-management:write-spec`.
 - See this week's progress and a clearly labelled, non-clickable "coming soon" strip (R25).
 - With no habits adopted, see a prompt to adopt or create one (R26).
 
+**Job 5. Progress: "As a user, I want to see how I am doing, so I stay motivated and can see that my effort adds up."**
+
+- Open Progress from the main menu and see, first, a short encouraging message from the mascot that reflects how the week went, followed by days active this week and one or two positive highlights, such as "You completed Strength training 11 times" (R35, R36).
+- See every active habit with its completions over the last 4 weeks, in a small week-by-week view, and switch the range to 1 week, 12 weeks or all time (R27).
+- See each weekly habit's result per calendar week against its target, for example "3 of 3" (R27).
+- See below the habits the goals: how many are new, in progress, achieved, paused and dropped, overall and per area of life, and each goal's latest update with its date (R37).
+- Open the log of any habit to see its entries by date (R22, R38).
+- With nothing recorded yet, see a friendly empty state that points to Today (R39).
+
 **Throughout the app**
 
-- After setup, a main menu with Today, My vision, Habits and Progress is on every screen. My vision is where the identity, the areas of life and their goals are viewed and edited. Progress is a placeholder (R32).
+- After setup, a main menu with Today, My vision, Habits and Progress is on every screen. My vision is where the identity, the areas of life and their goals are viewed and edited. Progress shows how the user is doing (R32, R27).
 - Every edit to the identity statement or an area's description keeps an earlier dated version that can be viewed, and changes nothing else (R6).
 - Everything is saved, and works at 360 px and at desktop width (R29 to R31).
-- *Not in the MVP:* the progress view over time (R27).
+- *Not in the MVP:* goal progress percentages, "on track" and the headline goal progress rate (they stay in the success measures and come after the MVP), charts of goal values over time, and filtering goals by status (R11).
 
 ## Requirements
 
@@ -114,12 +123,17 @@ Skills applied: `product-management:write-spec`.
 - **R25.** Today's plan has a small view of this week's progress and a clearly labelled "coming soon" strip. No control in it is clickable until the feature exists.
 - **R26.** When the user has no habits adopted, Today's plan shows a prompt to adopt or create a habit.
 - **R34.** Today's plan has one "Done for today" button, separate from the habit check-offs (it does not tick any habit, and ticking every habit does not press it). Pressing it closes that day, and a second press reopens it. A closed day is marked in the week strip. The same button reads "Done for the day" on a past day. Each closing is saved with its date.
-- **R27.** *(v2, not in the MVP.)* The progress view shows each habit's completions over a selectable range, defaulting to the last 4 weeks, and each goal's timeline of status changes and updates in date order.
+- **R27.** **Habit progress over time.** The Progress screen lists every active, paused or done habit with its completions over a selectable range: the last 4 weeks by default, with 1 week, 12 weeks and all time as the other choices. A daily habit shows each day as done or not (for a counted habit, the day's count), grouped by calendar week with weeks starting on Monday. A weekly habit shows each week as "completed of target", for example "3 of 3". Only days up to today are shown, and a habit shows from the day it was adopted. Cancelled and removed habits are not listed, but their history is kept.
+- **R35.** **Mascot message.** The top of Progress has a short, kind message with the strawberry that reflects the current calendar week. It is chosen from a small fixed set by how many of the days so far had any activity: none, some, most or all (for example "A fresh start is waiting on Today"). It never mentions failure, missed days or broken streaks, and an empty week gets an invitation, not a reproach.
+- **R36.** **Days active and highlights.** Progress shows "days active this week" (a day counts when it has a check-off, a gratitude entry or a goal update, as in the staying-engaged measure), and up to two highlights computed from the last 4 weeks, such as "You completed Strength training 11 times". Highlights state only things that happened and are hidden when there is nothing positive to say. No streak is shown and no number is ever shown as a loss.
+- **R37.** **Goal overview.** Progress shows the number of goals by status (new, in progress, achieved, paused, dropped), overall and per area of life, and for each active goal its latest update (date and note) when it has one. Each goal links to its page. This version does not calculate goal percentages, "on track" or the headline goal progress rate.
+- **R38.** **Habit log.** From a habit on Progress, the user can open its log: the entries and counts by date, newest first. For the gratefulness habit the entries are the reasons the user wrote. The user can edit or remove entries from there as on Today (R22).
+- **R39.** **Empty state.** With no habits adopted, or nothing recorded yet, Progress shows a friendly message and a link to Today or to Habits, and no empty charts.
 - **R28.** From any habit the user can reach its goal (when it has one), the goal's dimension. The identity statement is one tap away in My vision on the main menu. From any goal the user can reach its habits.
 
 ### Navigation
 
-- **R32.** After onboarding, a main menu with Today, My vision, Habits and Progress is available on every screen. My vision shows the life vision. Progress is a placeholder until v2. The menu is not shown during onboarding.
+- **R32.** After onboarding, a main menu with Today, My vision, Habits and Progress is available on every screen. My vision shows the life vision. Progress shows the user's progress (R27, R35 to R39). The menu is not shown during onboarding.
 
 ### Data and platform
 
@@ -182,6 +196,8 @@ Principles:
 | Guardrail | **Easy to use** | Onboarding to the first Today's plan within 30 minutes, one tap per habit check-off, and a day's plan checked off in under 1 minute | Onboarding time from the first identity version to the first check-off, from record timestamps (R30). Taps by review of the build (R21). Timing during week 1 | Week 1, then each build |
 
 ### Goal progress, how it is calculated
+
+*The Progress screen in the MVP does not show this calculation (R37). The founder works out the north-star rate from the goal data for the one-month test, and showing it in the app is a later step.*
 
 Each goal shows its own progress. The headline rate is the one number that summarises them, and the status counts are always shown beside it.
 
