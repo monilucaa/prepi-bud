@@ -42,7 +42,7 @@
       <a class="goal-link" href="{% url 'goals:detail' goal.pk %}">
         <span class="goal-link-title">{{ goal.title }}</span>
         {% if goal.status != "new" %}<span class="badge">{{ goal.get_status_display }}</span>{% endif %}
-        <span class="habit-count" title="Active habits supporting this goal" aria-label="{{ goal.habit_count }} active habit{{ goal.habit_count|pluralize }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.5-5.8L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.5 5.8L4 15.5M4 20v-4.5h4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ goal.habit_count }}</span>
+        <span class="habit-count" title="Active habits supporting this goal" aria-label="{{ goal.habit_count }} active habit{{ goal.habit_count|pluralize }}">{{ goal.habit_count }}</span>
       </a>
       <a class="icon-btn" href="{% url 'goals:detail' goal.pk %}" aria-label="Edit goal {{ goal.title }}">
         <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 14l1-3.5L11.5 2l2.5 2.5L5.5 13 2 14z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
