@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Progress | PrepiBud{% endblock %}
+{% block content %}
+<main class="screen has-menu pg">
+  <div class="today-head">
+    <h1>Progress</h1>
+    <img src="{% static 'brand/prepibud-logo.svg' %}" alt="PrepiBud strawberry mascot" width="56">
+  </div>
+  {% include "core/_progress_body.html" %}
+</main>
+{% include "_menu.html" with active="progress" %}
+{% endblock %}

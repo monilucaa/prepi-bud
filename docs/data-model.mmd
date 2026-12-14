@@ -7,6 +7,11 @@ erDiagram
         datetime onboarding_completed_at "null until onboarding is done"
         datetime created_at
     }
+    RECAP_DISMISSAL {
+        int id PK
+        int user_id FK
+        date week_start "the Monday of the week whose review was closed (R43)"
+    }
     DAY_CLOSURE {
         int id PK
         int user_id FK
@@ -110,6 +115,7 @@ erDiagram
     USER ||--o{ DIMENSION : owns
     USER ||--o{ HABIT : owns
     USER ||--o{ DAY_CLOSURE : closes
+    USER ||--o{ RECAP_DISMISSAL : closes
     DIMENSION ||--o{ DIMENSION_VERSION : "described by"
     DIMENSION ||--o{ GOAL : contains
     GOAL ||--o{ GOAL_STATUS_CHANGE : "status history"

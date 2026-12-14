@@ -21,3 +21,13 @@ class User(TimeStamped):
     @property
     def has_completed_onboarding(self):
         return self.onboarding_completed_at is not None
+
+
+class RecapDismissal(TimeStamped):
+    """The user closed the weekly review of the week that started on this Monday (R43)."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="recap_dismissals")
+    week_start = models.DateField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "week_start"], name="one_dismissal_per_week")]
