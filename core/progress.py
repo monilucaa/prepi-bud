@@ -117,6 +117,22 @@ def percent(done, due):
     return round(100 * done / due) if due else None
 
 
+def band(pct):
+    """The colour of a habit's percentage: good from 80%, middling from 50%, low below (R27)."""
+    return "good" if pct >= 80 else "mid" if pct >= 50 else "low"
+
+
+def trend(now, before):
+    """How the share changed from the previous period: an arrow and the change, or None when there is nothing to compare."""
+    if now is None or before is None:
+        return None
+    if now > before:
+        return {"dir": "up", "text": f"\u25b2 {now - before}%", "label": f"up {now - before} on the previous period"}
+    if now < before:
+        return {"dir": "down", "text": f"\u25bc {before - now}%", "label": f"down {before - now} on the previous period"}
+    return {"dir": "flat", "text": "\u2013 no change", "label": "no change on the previous period"}
+
+
 def day_label(day):
     return f"{day.day} {day:%b}"
 
@@ -318,9 +334,14 @@ def habit_cards(habits, logs, state):
         done, due = window(habit, logs, start or date.min, today())
         pct = percent(done, due)
         is_open = state.habit == habit.pk
+        weeks = next(r[2] for r in RANGES if r[0] == state.range_key)
+        before = None
+        if start and weeks:
+            before = percent(*window(habit, logs, start - timedelta(weeks=weeks), start - timedelta(days=1)))
         card = {
             "habit": habit, "name": habit.name, "open": is_open,
             "sub": f"{pct}% {short}" if pct is not None else habit.target_text,
+            "pct": pct, "short": short, "band": band(pct) if pct is not None else "", "trend": trend(pct, before),
             "url": state.url(habit=0 if is_open else habit.pk, week=None),
         }
         if is_open:

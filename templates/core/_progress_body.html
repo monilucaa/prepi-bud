@@ -96,12 +96,13 @@
 
   <section class="pg-section">
     <h2 class="pg-h2">Habits</h2>
+    <p class="pg-note pg-sub">Green is 80% or more, amber 50 to 79%, red under 50%. The arrow is the change from the previous period.</p>
     {% for h in habit_cards %}
     <div class="pg-card{% if h.open %} is-open{% endif %}" id="pg-habit-{{ h.habit.pk }}">
       <button type="button" class="pg-toggle" aria-expanded="{{ h.open|yesno:'true,false' }}"
         hx-get="{{ h.url }}" hx-target="#progress-body" hx-swap="outerHTML" hx-push-url="true">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="{% if h.open %}M4 10l4-4 4 4{% else %}M4 6l4 4 4-4{% endif %}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span class="pg-toggle-text"><span class="pg-name">{{ h.name }}</span><span class="pg-sub">{{ h.sub }}</span></span>
+        <span class="pg-toggle-text"><span class="pg-name">{{ h.name }}</span>{% if h.pct is not None %}<span class="pg-sub"><span class="pg-pct band-{{ h.band }}">{{ h.pct }}%</span> {{ h.short }}{% if h.trend %} <span class="pg-trend trend-{{ h.trend.dir }}" aria-label="{{ h.trend.label }}">{{ h.trend.text }}</span>{% endif %}</span>{% else %}<span class="pg-sub">{{ h.sub }}</span>{% endif %}</span>
       </button>
       {% if h.open %}
       <div class="pg-open">

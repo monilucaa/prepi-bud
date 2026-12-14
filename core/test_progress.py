@@ -124,6 +124,51 @@ class HabitCountTests(ProgressTestCase):
         self.assertEqual(progress.completion_days(habit, progress.load_logs([habit])), [date(2026, 12, 9)])
 
 
+class HabitTrendTests(ProgressTestCase):  # R27
+    def card(self, habit, range_key="1"):
+        return progress.habit_cards([habit], progress.load_logs([habit]), self.state(range_key=range_key))[0]
+
+    def test_colour_bands_follow_the_share(self):
+        self.assertEqual([progress.band(p) for p in (100, 80, 79, 50, 49, 0)], ["good", "good", "mid", "mid", "low", "low"])
+
+    def test_up_against_the_previous_period(self):
+        habit = self.habit()
+        for i in range(7):
+            self.log(habit, date(2026, 12, 7) + timedelta(days=i))
+        for i in range(3):
+            self.log(habit, date(2026, 11, 30) + timedelta(days=i))
+        card = self.card(habit)
+        self.assertEqual((card["pct"], card["band"]), (100, "good"))
+        self.assertEqual(card["trend"]["dir"], "up")
+        self.assertEqual(card["trend"]["text"], "\u25b2 57%")
+        self.assertNotIn("point", card["trend"]["text"])
+
+    def test_down_and_no_change(self):
+        habit = self.habit()
+        for i in range(7):
+            self.log(habit, date(2026, 11, 30) + timedelta(days=i))
+        self.assertEqual(self.card(habit)["trend"]["text"], "\u25bc 100%")
+        for i in range(7):
+            self.log(habit, date(2026, 12, 7) + timedelta(days=i))
+        self.assertEqual(self.card(habit)["trend"]["dir"], "flat")
+
+    def test_no_arrow_for_all_time_or_without_a_previous_period(self):
+        habit = self.habit()
+        self.log(habit, date(2026, 12, 7))
+        self.assertIsNone(self.card(habit, "all")["trend"])
+        newer = self.habit("New", adopted=date(2026, 12, 7))
+        self.assertIsNone(self.card(newer)["trend"])  # adopted this week, nothing before it
+
+    def test_the_card_shows_the_colour_and_the_arrow_but_no_points(self):
+        habit = self.habit()
+        for i in range(7):
+            self.log(habit, date(2026, 12, 7) + timedelta(days=i))
+        response = self.client.get(reverse("core:progress") + "?range=1")
+        self.assertContains(response, 'class="pg-pct band-good"')
+        self.assertContains(response, "trend-up")
+        self.assertContains(response, "Green is 80% or more")
+
+
 class WeekAndMonthTests(ProgressTestCase):
     def test_this_week_compares_with_last_week(self):  # R36, R40
         habit = self.habit()
@@ -461,9 +506,9 @@ class ProgressScreenTests(ProgressTestCase):
             self.log(habit, date(2026, 12, 7) + timedelta(days=i))
         goal = self.goal()
         self.update(goal, date(2026, 12, 11), 3.5)
-        self.assertContains(self.get("?range=1"), "100% this week")
+        self.assertContains(self.get("?range=1"), 'band-good">100%</span> this week')
         self.assertContains(self.get("?range=1"), "up 50 points this week")
-        self.assertContains(self.get("?range=4"), "25% in 4 weeks")
+        self.assertContains(self.get("?range=4"), 'band-low">25%</span> in 4 weeks')
         self.assertContains(self.get("?range=all"), "since you started")
 
     def test_a_partial_request_for_htmx_returns_only_the_body(self):

@@ -591,3 +591,9 @@ a.week-day { text-decoration: none; }
 .pg-empty p { color: var(--ink); font-size: 14px; font-weight: 500; }
 .pg-empty .btn-primary { align-self: flex-start; text-decoration: none; }
 
+.pg-pct { font-size: 14px; font-weight: 700; }
+.band-good, .trend-up { color: #00701A; }
+.band-mid { color: #8A5A00; }
+.band-low, .trend-down { color: #B20008; }
+.pg-trend { margin-left: 6px; font-weight: 700; }
+.trend-flat { color: var(--ink-secondary); }
