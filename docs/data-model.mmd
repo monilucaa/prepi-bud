@@ -104,6 +104,7 @@ erDiagram
         int habit_id FK
         date logged_on "one row per habit per day"
         int count "1 for a tick, more for a counted habit, 0 after undo"
+        bool not_met "the user said no for the day; a daily single-tick habit only"
     }
     LOG_ENTRY {
         int id PK
