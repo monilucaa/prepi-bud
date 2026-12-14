@@ -1,9 +1,10 @@
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import redirect, render
 from django.templatetags.static import static
 from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_POST
 
-from datetime import timedelta
+from datetime import date, timedelta
 
 from django.utils import timezone
 
@@ -35,11 +36,27 @@ def today(request):
 
 
 def progress(request):
-    """Progress is a placeholder until version 2 (R32)."""
-    return render(request, "core/placeholder.html", {
-        "active": "progress", "title": "Progress",
-        "text": "New ways to look back on your progress are coming. For now, your goals keep a history of every update.",
-    })
+    """Progress: consistency of the habits and the movement of the goals (R27, R35 to R44)."""
+    from . import progress as service
+
+    user = get_default_user()
+    state = service.State.from_query(request.GET)
+    partial = request.headers.get("HX-Request") and not request.headers.get("HX-History-Restore-Request")
+    template = "core/_progress_body.html" if partial else "core/progress.html"
+    return render(request, template, service.build(user, state))
+
+
+@require_POST
+def progress_dismiss_recap(request):
+    """Close the weekly review for good (R43). The card is removed from the page."""
+    from . import progress as service
+
+    try:
+        week = date.fromisoformat(request.POST.get("week", ""))
+    except ValueError:
+        return HttpResponseBadRequest("Unknown week.")
+    service.dismiss_review(get_default_user(), week)
+    return HttpResponse("")
 
 
 def health(request):

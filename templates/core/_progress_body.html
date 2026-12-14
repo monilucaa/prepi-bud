@@ -1,0 +1,182 @@
+<div id="progress-body" class="pg-body">
+  {% if has_data %}
+  <div class="pg-chips" role="group" aria-label="Time range for habits and goals">
+    {% for r in ranges %}
+    <button type="button" class="pg-chip{% if r.on %} is-on{% endif %}" aria-pressed="{{ r.on|yesno:'true,false' }}"
+      hx-get="{{ r.url }}" hx-target="#progress-body" hx-swap="outerHTML" hx-push-url="true">{{ r.label }}</button>
+    {% endfor %}
+  </div>
+
+  {% if recap %}
+  <section class="pg-recap" id="pg-recap" aria-label="Your week in review">
+    <div class="pg-recap-head">
+      <div><h2 class="pg-recap-title">Your week in review</h2><span class="pg-sub">{{ recap.range }}</span></div>
+      <button type="button" class="pg-x" aria-label="Dismiss the weekly review"
+        hx-post="{% url 'core:progress-dismiss-recap' %}" hx-vals='{"week": "{{ recap.week }}"}' hx-target="#pg-recap" hx-swap="outerHTML">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="pg-recap-text">{{ recap.text }}</p>
+  </section>
+  {% endif %}
+
+  <section class="pg-card pg-pad">
+    <div class="pg-line">
+      <h2 class="pg-h3">This week</h2>
+      {% if week.percent is not None %}<span class="pg-good">{{ week.percent }}%{% if week.comparison %} · {{ week.comparison }}{% endif %}</span>{% endif %}
+    </div>
+    <div class="pg-days">
+      {% for c in week.cells %}
+      <div class="pg-day">
+        <span class="pg-sub">{{ c.letter }}</span>
+        {% include "core/_progress_cell.html" with c=c %}
+        <span class="pg-daynum{% if c.is_today %} is-today{% endif %}">{{ c.number }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="pg-note">Squares show habits achieved out of habits due.</p>
+  </section>
+
+  <section class="pg-section">
+    <h2 class="pg-h2">Monthly overview</h2>
+    <div class="pg-card{% if state.cal %} is-open{% endif %}" id="pg-month">
+      <button type="button" class="pg-toggle" aria-expanded="{{ state.cal|yesno:'true,false' }}"
+        hx-get="{{ cal_url }}" hx-target="#progress-body" hx-swap="outerHTML" hx-push-url="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="{% if state.cal %}M4 10l4-4 4 4{% else %}M4 6l4 4 4-4{% endif %}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="pg-toggle-text"><span class="pg-name">{% now "F" %}</span>
+          <span class="pg-sub">{% if month.current_so_far is not None %}{{ month.current_so_far }}% so far · {% endif %}tap to see each day</span></span>
+      </button>
+      {% if state.cal %}
+      <div class="pg-calendar">
+        <div class="pg-calhead">
+          <div class="pg-calnav">
+            <button type="button" class="pg-arrow" aria-label="Previous month"{% if not month.can_prev %} disabled{% else %}
+              hx-get="{{ month.prev_url }}" hx-target="#progress-body" hx-swap="outerHTML" hx-push-url="true"{% endif %}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <span class="pg-month">{{ month.title }}</span>
+            <button type="button" class="pg-arrow" aria-label="Next month"{% if not month.can_next %} disabled{% else %}
+              hx-get="{{ month.next_url }}" hx-target="#progress-body" hx-swap="outerHTML" hx-push-url="true"{% endif %}>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <span class="pg-sub">Week total</span>
+        </div>
+        <div class="pg-weekrow pg-weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span><span></span></div>
+        {% for w in month.weeks %}
+        <div class="pg-weekrow">
+          {% for c in w.cells %}{% if c %}{% include "core/_progress_cell.html" with c=c %}{% else %}<span></span>{% endif %}{% endfor %}
+          <span class="pg-total{% if not w.has_total %} is-none{% endif %}">{{ w.total }}</span>
+        </div>
+        {% endfor %}
+        <div class="pg-legend">
+          <span><i class="pg-key lv-zero"></i>None</span><span><i class="pg-key lv-part"></i>Some</span>
+          <span><i class="pg-key lv-most"></i>Most</span><span><i class="pg-key lv-all"></i>All</span>
+          <span><svg width="12" height="12" viewBox="0 0 24 24" fill="#FFB800" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>Goal achieved</span>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if highlights.show %}
+  <section class="pg-section">
+    <h2 class="pg-h3 pg-muted">Highlights</h2>
+    {% if highlights.card %}
+    <div class="pg-gold">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="#FFB800" aria-hidden="true" class="pg-goldstar"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>
+      <div><span class="pg-gold-title">Goal achieved!</span><span class="pg-gold-goal">{{ highlights.card.title }}</span><span class="pg-sub">{{ highlights.card.meta }}</span></div>
+    </div>
+    {% endif %}
+    {% if highlights.items %}
+    <ul class="pg-rows">
+      {% for i in highlights.items %}<li{% if i.muted %} class="is-muted"{% endif %}><span>{{ i.title }}</span><span class="pg-meta">{{ i.meta }}</span></li>{% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="pg-section">
+    <h2 class="pg-h2">Habits</h2>
+    <p class="pg-note pg-sub">Green is 80% or more, amber 50 to 79%, red under 50%. The arrow is the change from the previous period.</p>
+    {% for h in habit_cards %}
+    <div class="pg-card{% if h.open %} is-open{% endif %}" id="pg-habit-{{ h.habit.pk }}">
+      <button type="button" class="pg-toggle" aria-expanded="{{ h.open|yesno:'true,false' }}"
+        hx-get="{{ h.url }}" hx-target="#progress-body" hx-swap="outerHTML" hx-push-url="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="{% if h.open %}M4 10l4-4 4 4{% else %}M4 6l4 4 4-4{% endif %}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="pg-toggle-text"><span class="pg-name">{{ h.name }}</span>{% if h.pct is not None %}<span class="pg-sub"><span class="pg-pct band-{{ h.band }}">{{ h.pct }}%</span> {{ h.short }}{% if h.trend %} <span class="pg-trend trend-{{ h.trend.dir }}" aria-label="{{ h.trend.label }}">{{ h.trend.text }}</span>{% endif %}</span>{% else %}<span class="pg-sub">{{ h.sub }}</span>{% endif %}</span>
+      </button>
+      {% if h.open %}
+      <div class="pg-open">
+        <p class="pg-summary">{{ h.summary }}</p>
+        <div class="pg-last">
+          <div class="pg-calhead pg-weeknav">
+            <div class="pg-calnav">
+              <button type="button" class="pg-arrow" aria-label="Previous week"{% if not h.week.can_prev %} disabled{% else %}
+                hx-get="{{ h.week.prev_url }}" hx-target="#progress-body" hx-swap="outerHTML" hx-push-url="true"{% endif %}>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <span class="pg-month pg-weektitle">{{ h.week.title }}</span>
+              <button type="button" class="pg-arrow" aria-label="Next week"{% if not h.week.can_next %} disabled{% else %}
+                hx-get="{{ h.week.next_url }}" hx-target="#progress-body" hx-swap="outerHTML" hx-push-url="true"{% endif %}>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
+          </div>
+          <div class="pg-last-days">{% for d in h.week.days %}<span role="img" aria-label="{{ d.label }}" class="pg-ld lv-{{ d.level }}"><span class="pg-ld-letter">{{ d.letter }}</span><span class="pg-ld-num">{{ d.count|default:d.number }}</span></span>{% endfor %}</div>
+        </div>
+        {% if h.has_log %}
+        <div class="pg-log"><span class="pg-sub pg-strong">Log</span>
+          <div class="pg-loglist">
+            {% for l in h.log %}<div class="pg-logrow"><span class="pg-logdate">{{ l.date }}</span><span>{{ l.text }}</span></div>
+            {% empty %}<span class="pg-logtext">Nothing written yet.</span>{% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  {% else %}
+  <section class="pg-card pg-pad pg-empty">
+    <h2 class="pg-h3">Your progress will grow here</h2>
+    {% if has_habits %}
+    <p>Check off a habit on Today and your week and month start to fill in.</p>
+    <a class="btn-primary" href="{% url 'core:today' %}">Go to Today</a>
+    {% else %}
+    <p>Adopt a habit and check it off, and your week and month start to fill in.</p>
+    <a class="btn-primary" href="{% url 'habits:list' %}">Choose a habit</a>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if goals_section.areas %}
+  <section class="pg-section">
+    <h2 class="pg-h2">Goals</h2>
+    <div class="pg-card pg-pad">
+      {% if goals_section.headline %}<span class="pg-name">{{ goals_section.headline }}</span>{% endif %}
+      <span class="pg-sub pg-sub-lg">{{ goals_section.counts }}</span>
+    </div>
+    {% for a in goals_section.areas %}
+    <div class="pg-area">
+      <h3 class="pg-areaname">{{ a.name }}</h3>
+      {% for g in a.goals %}
+      <div class="pg-card{% if g.open %} is-open{% elif g.achieved %} is-gold{% endif %}" id="pg-goal-{{ g.goal.pk }}">
+        <button type="button" class="pg-toggle" aria-expanded="{{ g.open|yesno:'true,false' }}"
+          hx-get="{{ g.url }}" hx-target="#progress-body" hx-swap="outerHTML" hx-push-url="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="{% if g.open %}M4 10l4-4 4 4{% else %}M4 6l4 4 4-4{% endif %}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="pg-toggle-text pg-grow"><span class="pg-name">{{ g.title }}</span>
+            {% if g.has_bar %}<span class="pg-bar" role="img" aria-label="{{ g.pct }} percent"><span style="width: {{ g.pct }}%"></span></span>{% endif %}
+            <span class="pg-sub">{{ g.text }}</span></span>
+        </button>
+        {% if g.open %}
+        <div class="pg-open">
+          <span class="pg-sub pg-strong">Updates</span>
+          {% for u in g.updates %}<div class="pg-update"><span class="pg-logdate">{{ u.date }}</span><span>{{ u.text }}</span></div>
+          {% empty %}<span class="pg-logtext">No updates yet.</span>{% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+</div>
