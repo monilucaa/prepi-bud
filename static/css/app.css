@@ -569,8 +569,6 @@ a.week-day { text-decoration: none; }
 .pg-rows li.is-muted .pg-meta { font-weight: 700; }
 
 /* Habits (R27, R38) */
-.pg-weeks { display: flex; gap: 4px; flex: none; }
-.pg-wk { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 30px; height: 30px; border-radius: 9px; border: 2px solid transparent; font-size: 10px; font-weight: 700; }
 .pg-last { display: flex; flex-direction: column; gap: 4px; }
 .pg-last-days { display: flex; gap: 4px; }
 .pg-ld { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; box-sizing: border-box; flex: 1; min-width: 0; height: 48px; border-radius: 10px; border: 2px solid transparent; }
@@ -593,5 +591,3 @@ a.week-day { text-decoration: none; }
 .pg-empty p { color: var(--ink); font-size: 14px; font-weight: 500; }
 .pg-empty .btn-primary { align-self: flex-start; text-decoration: none; }
 
-.pg-note { margin: 0 0 8px; font-size: 12px; font-weight: 500; color: var(--ink-secondary); }
-.pg-legend-top { margin-bottom: 12px; }

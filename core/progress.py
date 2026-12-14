@@ -275,17 +275,6 @@ def month_card(habits, logs, state, stars):
 
 # Habits section ----------------------------------------------------------------------------------------------------
 
-def week_cells(habit, logs):
-    """One small cell per calendar week, for the last four weeks (R27)."""
-    cells = []
-    for i in range(3, -1, -1):
-        start = week_start(today()) - timedelta(weeks=i)
-        done, due = window(habit, logs, start, start + timedelta(days=6))
-        cells.append({"level": level(done, due), "text": f"{done}/{due}" if due else "",
-                      "label": f"Week of {day_label(start)}: {done} of {due}" if due else f"Week of {day_label(start)}: not started"})
-    return cells
-
-
 def week_view(habit, logs, state):
     """One calendar week of the habit, day by day with its date, with arrows to the weeks before and after (R27)."""
     this_week = week_start(today())
@@ -332,7 +321,7 @@ def habit_cards(habits, logs, state):
         card = {
             "habit": habit, "name": habit.name, "open": is_open,
             "sub": f"{pct}% {short}" if pct is not None else habit.target_text,
-            "url": state.url(habit=0 if is_open else habit.pk, week=None), "weeks": week_cells(habit, logs),
+            "url": state.url(habit=0 if is_open else habit.pk, week=None),
         }
         if is_open:
             card.update({

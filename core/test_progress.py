@@ -109,16 +109,6 @@ class HabitCountTests(ProgressTestCase):
         logs = progress.load_logs([habit])
         self.assertEqual(progress.window(habit, logs, date(2026, 11, 30), date(2026, 12, 13)), (4, 6))
 
-    def test_week_cells_show_the_last_four_weeks(self):  # R27
-        habit = self.habit("Strength", frequency="weekly", times=3)
-        for day in (date(2026, 12, 8), date(2026, 12, 9), date(2026, 12, 10)):
-            self.log(habit, day)
-        cells = progress.week_cells(habit, progress.load_logs([habit]))
-        self.assertEqual(len(cells), 4)
-        self.assertEqual(cells[-1]["text"], "3/3")
-        self.assertEqual(cells[-1]["level"], "all")
-        self.assertEqual(cells[0]["level"], "zero")
-
     def test_habits_are_ordered_by_priority_and_removed_ones_are_not_listed(self):  # R27
         nice = self.habit("Nice", priority="nice")
         must = self.habit("Must", priority="must")
