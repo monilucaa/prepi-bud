@@ -96,13 +96,18 @@
 
   <section class="pg-section">
     <h2 class="pg-h2">Habits</h2>
+    <p class="pg-note">Each square is one week, oldest to newest, with the times done out of the times due. The darker the square, the closer you came to the target.</p>
+    <div class="pg-legend pg-legend-top">
+      <span><i class="pg-key lv-zero"></i>None</span><span><i class="pg-key lv-part"></i>Some</span>
+      <span><i class="pg-key lv-most"></i>Most</span><span><i class="pg-key lv-all"></i>All</span>
+    </div>
     {% for h in habit_cards %}
     <div class="pg-card{% if h.open %} is-open{% endif %}" id="pg-habit-{{ h.habit.pk }}">
       <button type="button" class="pg-toggle" aria-expanded="{{ h.open|yesno:'true,false' }}"
         hx-get="{{ h.url }}" hx-target="#progress-body" hx-swap="outerHTML" hx-push-url="true">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="{% if h.open %}M4 10l4-4 4 4{% else %}M4 6l4 4 4-4{% endif %}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span class="pg-toggle-text"><span class="pg-name">{{ h.name }}</span><span class="pg-sub">{{ h.sub }}</span></span>
-        <span class="pg-weeks">{% for w in h.weeks %}<span role="img" aria-label="{{ w.label }}" class="pg-wk lv-{{ w.level }}">{{ w.text }}</span>{% endfor %}</span>
+        <span class="pg-weeks">{% for w in h.weeks %}{% if w.text %}<span role="img" aria-label="{{ w.label }}" class="pg-wk lv-{{ w.level }}">{{ w.text }}</span>{% endif %}{% endfor %}</span>
       </button>
       {% if h.open %}
       <div class="pg-open">

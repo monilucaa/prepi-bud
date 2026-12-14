@@ -592,3 +592,6 @@ a.week-day { text-decoration: none; }
 .pg-bar > span { display: block; height: 100%; background: var(--primary); }
 .pg-empty p { color: var(--ink); font-size: 14px; font-weight: 500; }
 .pg-empty .btn-primary { align-self: flex-start; text-decoration: none; }
+
+.pg-note { margin: 0 0 8px; font-size: 12px; font-weight: 500; color: var(--ink-secondary); }
+.pg-legend-top { margin-bottom: 12px; }
