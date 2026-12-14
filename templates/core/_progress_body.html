@@ -107,13 +107,28 @@
       {% if h.open %}
       <div class="pg-open">
         <p class="pg-summary">{{ h.summary }}</p>
-        <div class="pg-last"><span class="pg-sub pg-strong">Last 7 days</span>
-          <div class="pg-last-days">{% for d in h.days %}<span role="img" aria-label="{{ d.label }}" class="pg-ld lv-{{ d.level }}">{{ d.text }}</span>{% endfor %}</div>
+        <div class="pg-last">
+          <div class="pg-calhead pg-weeknav">
+            <div class="pg-calnav">
+              <button type="button" class="pg-arrow" aria-label="Previous week"{% if not h.week.can_prev %} disabled{% else %}
+                hx-get="{{ h.week.prev_url }}" hx-target="#progress-body" hx-swap="outerHTML" hx-push-url="true"{% endif %}>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <span class="pg-month pg-weektitle">{{ h.week.title }}</span>
+              <button type="button" class="pg-arrow" aria-label="Next week"{% if not h.week.can_next %} disabled{% else %}
+                hx-get="{{ h.week.next_url }}" hx-target="#progress-body" hx-swap="outerHTML" hx-push-url="true"{% endif %}>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
+          </div>
+          <div class="pg-last-days">{% for d in h.week.days %}<span role="img" aria-label="{{ d.label }}" class="pg-ld lv-{{ d.level }}"><span class="pg-ld-letter">{{ d.letter }}</span><span class="pg-ld-num">{{ d.count|default:d.number }}</span></span>{% endfor %}</div>
         </div>
+        {% if h.has_log %}
         <div class="pg-log"><span class="pg-sub pg-strong">Log</span>
-          {% for l in h.log %}<div class="pg-logrow"><span class="pg-logdate">{{ l.date }}</span><span>{{ l.text }}</span></div>
-          {% empty %}<span class="pg-logtext">Nothing logged yet.</span>{% endfor %}
+          <div class="pg-loglist">
+            {% for l in h.log %}<div class="pg-logrow"><span class="pg-logdate">{{ l.date }}</span><span>{{ l.text }}</span></div>
+            {% empty %}<span class="pg-logtext">Nothing written yet.</span>{% endfor %}
+          </div>
         </div>
+        {% endif %}
       </div>
       {% endif %}
     </div>

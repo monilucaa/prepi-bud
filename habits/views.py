@@ -149,6 +149,8 @@ def plan_check(request, pk):
             checkins.adjust(habit, day, 1)
         elif op == "dec":
             checkins.adjust(habit, day, -1)
+        elif op == "no":
+            checkins.toggle_not_met(habit, day)
         else:
             checkins.toggle(habit, day)
     except ValueError as error:

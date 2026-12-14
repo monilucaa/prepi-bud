@@ -432,6 +432,76 @@ class TodayTests(HabitTestCase):
         self.assertEqual(self.check(habit).status_code, 404)
 
 
+    # "No, I have not met this today" (R21) ----------------------------------------------------------------
+
+    def log_of(self, habit, day=None):
+        from .models import HabitLog
+
+        return HabitLog.objects.get(habit=habit, logged_on=day or self.today)
+
+    def test_a_daily_habit_can_be_answered_with_no_and_a_second_press_takes_it_back(self):  # R21
+        habit = self.make(name="Protein")
+        response = self.check(habit, op="no")
+        self.assertContains(response, "Protein not met")
+        self.assertContains(response, "Not met")
+        log = self.log_of(habit)
+        self.assertEqual((log.not_met, log.count), (True, 0))
+        self.check(habit, op="no")
+        self.assertFalse(self.log_of(habit).not_met)
+        self.assertNotContains(self.page(), "Not met</span>")
+
+    def test_no_is_different_from_not_answering(self):  # R21
+        habit = self.make(name="Protein")
+        self.assertNotContains(self.page(), 'aria-pressed="true"')
+        self.check(habit, op="no")
+        html = self.page().content.decode()
+        self.assertIn('class="check check-no is-no"', html)
+        self.assertNotIn('class="check is-done"', html)
+
+    def test_no_replaces_a_tick_and_a_tick_replaces_no(self):  # R21
+        habit = self.make(name="Protein")
+        self.check(habit)
+        self.check(habit, op="no")
+        log = self.log_of(habit)
+        self.assertEqual((log.count, log.not_met), (0, True))
+        self.check(habit)
+        log = self.log_of(habit)
+        self.assertEqual((log.count, log.not_met), (1, False))
+
+    def test_no_can_be_given_for_a_past_day_but_not_a_future_one(self):  # R21
+        from datetime import timedelta
+
+        habit = self.make(name="Protein")
+        self.check(habit, day=self.yesterday, op="no")
+        self.assertTrue(self.log_of(habit, self.yesterday).not_met)
+        response = self.check(habit, day=self.today + timedelta(days=1), op="no")
+        self.assertTrue(self.log_of(habit, self.today).not_met)  # a future day means today
+        self.assertEqual(response.status_code, 200)
+
+    def test_only_a_habit_ticked_once_a_day_offers_no(self):  # R21
+        ticked = self.make(name="Protein")
+        counted = self.make(name="Water", times=8)
+        weekly = self.make(name="Strength", frequency="weekly", times=3)
+        html = self.page().content.decode()
+        self.assertIn("Protein not met", html)
+        self.assertNotIn("Water not met", html)
+        self.assertNotIn("Strength not met", html)
+        for habit in (counted, weekly):
+            self.assertEqual(self.check(habit, op="no").status_code, 400)
+
+    def test_the_gratefulness_habit_has_no_no_button(self):  # R22
+        self.adopt(HabitTemplate.objects.get(key="gratefulness"))
+        self.assertNotIn("not met", self.page().content.decode())
+
+    def test_not_met_counts_as_not_achieved_on_progress(self):  # R40
+        from core import progress
+
+        habit = self.make(name="Protein")
+        self.check(habit, op="no")
+        cell = progress.day_cell([habit], progress.load_logs([habit]), self.today)
+        self.assertEqual(cell["text"], "0/1")
+
+
 class GratitudeTests(HabitTestCase):
     def setUp(self):
         super().setUp()

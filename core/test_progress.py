@@ -377,6 +377,8 @@ class ProgressScreenTests(ProgressTestCase):
         state = progress.State(range_key="12", habit=3, cal=True)
         self.assertEqual(state.url(), "?range=12&habit=3&cal=1")
         self.assertEqual(state.url(habit=0, range="4"), "?cal=1")
+        self.assertEqual(progress.State(habit=3, week=date(2026, 11, 30)).url(), "?habit=3&week=2026-11-30")
+        self.assertEqual(progress.State(habit=3, week=date(2026, 12, 7)).url(), "?habit=3")  # this week is the default
         self.assertEqual(progress.State().url(), "?")
         parsed = progress.State.from_query({"range": "nonsense", "habit": "x", "month": "2026-11", "cal": "1"})
         self.assertEqual((parsed.range_key, parsed.habit, parsed.month, parsed.cal), ("4", 0, date(2026, 11, 1), True))
@@ -414,21 +416,54 @@ class ProgressScreenTests(ProgressTestCase):
         self.log(self.habit(), date(2026, 12, 10))
         self.assertContains(self.get(), f'{reverse("core:today")}?day=2026-12-10')
 
-    def test_opening_a_habit_shows_its_days_and_its_log(self):  # R27, R38
+    def test_opening_a_habit_shows_its_week_with_dates_and_no_log_for_plain_ticks(self):  # R27, R38
         habit = self.habit("Walk")
         self.log(habit, date(2026, 12, 12))
         response = self.get(f"?habit={habit.pk}")
-        self.assertContains(response, "Last 7 days")
-        self.assertContains(response, "12 Dec")
-        self.assertContains(response, "Every day · 7 of 28 in 4 weeks".replace("7 of 28", "1 of 28"))
+        self.assertContains(response, "This week")
+        self.assertContains(response, "Sat 12 Dec: done")
+        self.assertContains(response, "Previous week")
+        self.assertContains(response, "Every day · 1 of ")
+        self.assertNotContains(response, "pg-log")  # ticking has nothing to add to the week above
 
-    def test_the_log_of_the_gratefulness_habit_shows_the_reasons(self):  # R38, R22
+    def test_the_arrows_move_between_weeks_and_stop_at_both_ends(self):  # R27
+        habit = self.habit("Walk", adopted=date(2026, 11, 20))
+        self.log(habit, date(2026, 12, 2))
+        logs = progress.load_logs([habit])
+        view = progress.week_view(habit, logs, self.state(habit=habit.pk))
+        self.assertEqual((view["title"], view["can_prev"], view["can_next"]), ("This week", True, False))
+        self.assertEqual([d["number"] for d in view["days"]], list(range(7, 14)))
+        earlier = progress.week_view(habit, logs, self.state(habit=habit.pk, week=date(2026, 11, 30)))
+        self.assertEqual(earlier["title"], "30 Nov to 6 Dec")
+        self.assertEqual(earlier["days"][2]["level"], "all")  # Wed 2 Dec
+        self.assertEqual(earlier["days"][0]["level"], "zero")
+        first = progress.week_view(habit, logs, self.state(habit=habit.pk, week=date(2026, 11, 16)))
+        self.assertEqual(first["title"], "16 to 22 Nov")
+        self.assertFalse(first["can_prev"])
+        self.assertEqual(first["days"][0]["level"], "none")  # before the habit was adopted
+        self.assertEqual(first["days"][6]["level"], "zero")
+        self.assertEqual(progress.week_view(habit, logs, self.state(week=date(2027, 1, 4)))["title"], "This week")
+
+    def test_the_week_in_the_address_is_kept_by_the_arrows(self):  # R27
+        habit = self.habit("Walk", adopted=date(2026, 11, 20))
+        self.log(habit, date(2026, 12, 2))
+        response = self.get(f"?habit={habit.pk}&week=2026-11-30")
+        self.assertContains(response, "30 Nov to 6 Dec")
+        self.assertContains(response, f'hx-get="?habit={habit.pk}"')  # the next week is this week, the default
+        self.assertContains(response, f"?habit={habit.pk}&amp;week=2026-11-23")
+
+    def test_only_a_habit_with_written_entries_has_a_log_that_scrolls(self):  # R38, R22
         template = habit_services.HabitTemplate.objects.get(key="gratefulness")
         habit = habit_services.adopt(self.user, template)
         Habit.objects.filter(pk=habit.pk).update(created_at=aware(date(2026, 11, 1)))
-        log = self.log(habit, date(2026, 12, 12))
-        LogEntry.objects.create(log=log, text="A quiet morning")
-        self.assertContains(self.get(f"?habit={habit.pk}"), "A quiet morning")
+        for i in range(12):
+            log = self.log(habit, date(2026, 12, 12) - timedelta(days=i))
+            LogEntry.objects.create(log=log, text=f"Reason {i}")
+        response = self.get(f"?habit={habit.pk}")
+        self.assertContains(response, "pg-loglist")
+        self.assertContains(response, "Reason 0")
+        self.assertContains(response, "Reason 11")
+        self.assertContains(response, "12 Dec")
 
     def test_the_range_changes_the_numbers_for_habits_and_goals(self):  # R27, R37
         habit = self.habit("Walk")

@@ -20,6 +20,12 @@
       {% if item.progress %}<span class="plan-progress">{{ item.progress }}</span>{% endif %}
     </div>
     {% if item.has_entries %}<span class="pill-count">{{ item.entries_label }}</span>{% endif %}
+    {% if item.can_not_met %}
+    <button type="button" class="check check-no{% if item.not_met %} is-no{% endif %}" aria-pressed="{% if item.not_met %}true{% else %}false{% endif %}" aria-label="{{ h.name }} not met"
+      hx-post="{% url 'habits:plan-check' h.pk %}" hx-vals='{"day": "{{ plan.iso }}", "op": "no"}' hx-target="#plan" hx-swap="outerHTML">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+    </button>
+    {% endif %}
   </div>
   {% if item.has_entries %}
   <div class="entries">

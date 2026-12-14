@@ -114,6 +114,8 @@ class HabitLog(TimeStamped):
     habit = models.ForeignKey(Habit, on_delete=models.CASCADE, related_name="logs")
     logged_on = models.DateField()
     count = models.PositiveIntegerField(default=0)
+    # The user said "no, not today" for a habit that is ticked once a day. It is not the same as not answering (R21).
+    not_met = models.BooleanField(default=False)
 
     class Meta:
         ordering = ["-logged_on"]

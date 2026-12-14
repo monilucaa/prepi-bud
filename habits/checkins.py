@@ -57,13 +57,33 @@ def set_done(habit, day, done):
     _check_day(day)
     log = _log(habit, day, create=True)
     log.count = 1 if done else 0
-    log.save(update_fields=["count", "updated_at"])
+    if done:
+        log.not_met = False
+    log.save(update_fields=["count", "not_met", "updated_at"])
     return log
 
 
 def toggle(habit, day):
     log = _log(habit, day)
     return set_done(habit, day, not (log and log.count > 0))
+
+
+def can_mark_not_met(habit):
+    """Only a habit ticked once a day can be answered with "no": not a counted, weekly or written one (R21)."""
+    return habit.frequency == Frequency.DAILY and not habit.is_countable and not habit.has_entries
+
+
+def toggle_not_met(habit, day):
+    """"No, I have not met this today". It replaces a tick, and a second press takes it back (R21)."""
+    _check_day(day)
+    if not can_mark_not_met(habit):
+        raise ValueError("This habit cannot be marked as not met.")
+    log = _log(habit, day, create=True)
+    log.not_met = not log.not_met
+    if log.not_met:
+        log.count = 0
+    log.save(update_fields=["count", "not_met", "updated_at"])
+    return log
 
 
 def adjust(habit, day, delta):
@@ -138,10 +158,11 @@ def plan(user, day):
             "habit": habit, "goal": habit.goal, "count": count, "countable": habit.is_countable,
             "entries": list(log.entries.all()) if log and habit.has_entries else [],
             "has_entries": habit.has_entries,
+            "can_not_met": can_mark_not_met(habit), "not_met": bool(log and log.not_met and count == 0),
         }
         if habit.frequency == Frequency.DAILY:
             item["done"] = count >= (habit.times if habit.is_countable else 1)
-            item["progress"] = f"{count} of {habit.times} today" if habit.is_countable else ""
+            item["progress"] = f"{count} of {habit.times} today" if habit.is_countable else ("Not met" if item["not_met"] else "")
             if habit.has_entries:
                 item["entries_label"] = f"{len(item['entries'])} of {GRATITUDE_SUGGESTION}"
             daily.append(item)

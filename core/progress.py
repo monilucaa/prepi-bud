@@ -50,6 +50,7 @@ class State:
     goal: int = 0
     cal: bool = False
     month: date = None  # first day of the month shown in the calendar, None means this month
+    week: date = None  # Monday of the week shown in an open habit, None means this week
 
     @classmethod
     def from_query(cls, query):
@@ -60,7 +61,13 @@ class State:
             month = date(int(year), int(mon), 1)
         except ValueError:
             pass
+        week = None
+        try:
+            week = week_start(date.fromisoformat(query.get("week", "")))
+        except ValueError:
+            pass
         return cls(
+            week=week,
             range_key=key if key in {r[0] for r in RANGES} else DEFAULT_RANGE,
             habit=int(query.get("habit") or 0) if str(query.get("habit") or "0").isdigit() else 0,
             goal=int(query.get("goal") or 0) if str(query.get("goal") or "0").isdigit() else 0,
@@ -70,7 +77,7 @@ class State:
 
     def url(self, **changes):
         """The link that keeps everything as it is, except for what changes."""
-        values = {"range": self.range_key, "habit": self.habit, "goal": self.goal, "cal": self.cal, "month": self.month}
+        values = {"range": self.range_key, "habit": self.habit, "goal": self.goal, "cal": self.cal, "month": self.month, "week": self.week}
         values.update(changes)
         parts = []
         if values["range"] != DEFAULT_RANGE:
@@ -84,6 +91,8 @@ class State:
         month = values["month"]
         if month and month != today().replace(day=1):
             parts.append(f"month={month:%Y-%m}")
+        if values["week"] and values["week"] != week_start(today()):
+            parts.append(f"week={values['week']:%Y-%m-%d}")
         return "?" + "&".join(parts) if parts else "?"
 
 
@@ -277,36 +286,39 @@ def week_cells(habit, logs):
     return cells
 
 
-def last_days(habit, logs):
+def week_view(habit, logs, state):
+    """One calendar week of the habit, day by day with its date, with arrows to the weeks before and after (R27)."""
+    this_week = week_start(today())
+    first_week = week_start(adopted_on(habit))
+    start = max(min(state.week or this_week, this_week), first_week)
     by_day = logs.get(habit.pk, {})
     need = habit.times if habit.frequency == Frequency.DAILY else 1
-    out = []
-    for i in range(6, -1, -1):
-        day = today() - timedelta(days=i)
+    days = []
+    for i in range(7):
+        day = start + timedelta(days=i)
         count = by_day.get(day, 0)
-        if day < adopted_on(habit):
+        if day > today():
+            lv, label = "future", f"{day:%a} {day_label(day)}: not yet"
+        elif day < adopted_on(habit):
             lv, label = "none", f"{day:%a} {day_label(day)}: before this habit"
         elif count >= need:
             lv, label = "all", f"{day:%a} {day_label(day)}: done"
         else:
             lv, label = "zero", f"{day:%a} {day_label(day)}: not done"
-        out.append({"level": lv, "letter": day.strftime("%a")[0], "label": label,
-                    "text": str(count) if habit.is_countable and count else day.strftime("%a")[0]})
-    return out
+        days.append({"level": lv, "letter": day.strftime("%a")[0], "number": day.day, "label": label,
+                     "count": str(count) if habit.is_countable and count and lv != "future" else ""})
+    return {
+        "title": "This week" if start == this_week else week_range(start), "days": days,
+        "can_prev": start > first_week, "can_next": start < this_week,
+        "prev_url": state.url(habit=habit.pk, week=start - timedelta(days=7)),
+        "next_url": state.url(habit=habit.pk, week=start + timedelta(days=7)),
+    }
 
 
-def habit_log(habit, logs):
-    """Newest first (R38). The gratefulness habit shows the reasons the user wrote."""
-    if habit.has_entries:
-        entries = LogEntry.objects.filter(log__habit=habit).select_related("log").order_by("-log__logged_on", "-created_at")[:8]
-        return [{"date": day_label(e.log.logged_on), "text": e.text} for e in entries]
-    out = []
-    for day, count in sorted(logs.get(habit.pk, {}).items(), reverse=True):
-        if count > 0:
-            out.append({"date": day_label(day), "text": f"{count} times" if habit.is_countable else "Done"})
-        if len(out) == 8:
-            break
-    return out
+def habit_log(habit):
+    """The reasons the user wrote, newest first (R38). A habit with only ticks has no log: the week above says it all."""
+    entries = LogEntry.objects.filter(log__habit=habit).select_related("log").order_by("-log__logged_on", "-created_at")[:60]
+    return [{"date": day_label(e.log.logged_on), "text": e.text} for e in entries]
 
 
 def habit_cards(habits, logs, state):
@@ -320,12 +332,12 @@ def habit_cards(habits, logs, state):
         card = {
             "habit": habit, "name": habit.name, "open": is_open,
             "sub": f"{pct}% {short}" if pct is not None else habit.target_text,
-            "url": state.url(habit=0 if is_open else habit.pk), "weeks": week_cells(habit, logs),
+            "url": state.url(habit=0 if is_open else habit.pk, week=None), "weeks": week_cells(habit, logs),
         }
         if is_open:
             card.update({
                 "summary": f"{habit.target_text} · {done} of {due} {short}" if due else habit.target_text,
-                "days": last_days(habit, logs), "log": habit_log(habit, logs),
+                "week": week_view(habit, logs, state), "has_log": habit.has_entries, "log": habit_log(habit) if habit.has_entries else [],
             })
         cards.append(card)
     return cards
