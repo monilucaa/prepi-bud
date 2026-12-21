@@ -20,7 +20,8 @@ def _cards(user, opened):
     """Every active area with its description. The area with this id (from ?open=) starts open."""
     goals_services.ensure_sample_goals(user)
     return [
-        {"dimension": d, "description": services.current_description(d), "mode": "open" if str(d.pk) == opened else "closed"}
+        {"dimension": d, "description": services.current_description(d), "versions": services.earlier_descriptions(d),
+         "mode": "open" if str(d.pk) == opened else "closed"}
         for d in services.active_dimensions(user)
     ]
 
@@ -33,6 +34,7 @@ def _card(request, dimension, mode="closed", error=None, status=200):
         {
             "dimension": dimension,
             "description": services.current_description(dimension),
+            "versions": services.earlier_descriptions(dimension) if mode == "open" else [],
             "mode": mode,
             "error": error,
         },
@@ -129,6 +131,7 @@ def my_vision(request):
     return render(request, "vision/my_vision.html", {
         "cards": _cards(user, request.GET.get("open", "")),
         "statement": services.current_identity(user),
+        "versions": services.earlier_identities(user),
     })
 
 
@@ -141,4 +144,5 @@ def identity_card(request):
         editing = False
     else:
         editing = request.GET.get("edit") == "1"
-    return render(request, "vision/_identity_card.html", {"statement": services.current_identity(user), "editing": editing})
+    return render(request, "vision/_identity_card.html", {"statement": services.current_identity(user), "editing": editing,
+                                                               "versions": services.earlier_identities(user)})

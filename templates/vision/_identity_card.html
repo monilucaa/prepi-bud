@@ -19,4 +19,5 @@
   {% else %}
   <p class="identity-text">{% if statement %}{{ statement }}{% else %}You have not written your identity yet.{% endif %}</p>
   {% endif %}
+  {% include "vision/_versions.html" with versions=versions %}
 </div>

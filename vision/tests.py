@@ -226,3 +226,52 @@ class MyVisionTests(TestCase):
         area = services.active_dimensions(self.user).first()
         archive_goal(create_goal(dimension=area, title="Gone goal"))
         self.assertNotContains(self.client.get(reverse("vision:area", args=[area.pk]) + "?open=1"), "Gone goal")
+
+
+class EarlierVersionsTests(TestCase):  # R6
+    def setUp(self):
+        from core.services import complete_onboarding
+        self.user = get_default_user()
+        services.ensure_default_dimensions(self.user)
+        complete_onboarding(self.user)
+        self.area = services.active_dimensions(self.user).first()
+
+    def test_the_current_text_is_not_listed_and_the_newest_earlier_one_comes_first(self):
+        for text in ("One", "Two", "Three"):
+            services.save_identity(self.user, text)
+        self.assertEqual([v["text"] for v in services.earlier_identities(self.user)], ["Two", "One"])
+
+    def test_blank_descriptions_are_left_out(self):
+        for text in ("First", "", "Third"):
+            services.save_description(self.area, text)
+        self.assertEqual([v["text"] for v in services.earlier_descriptions(self.area)], ["First"])
+
+    def test_no_earlier_version_says_so(self):
+        services.save_identity(self.user, "Only one")
+        self.assertContains(self.client.get(reverse("vision:my-vision")), "No earlier versions yet.")
+
+    def test_my_vision_shows_earlier_identities_with_dates(self):
+        services.save_identity(self.user, "I am curious.")
+        services.save_identity(self.user, "I am calm.")
+        response = self.client.get(reverse("vision:my-vision"))
+        self.assertContains(response, "Earlier versions")
+        self.assertContains(response, "I am curious.")
+        self.assertContains(response, "version-date")
+
+    def test_saving_in_place_adds_the_old_text(self):
+        services.save_identity(self.user, "Before")
+        response = self.client.post(reverse("vision:identity-card"), {"statement": "After"}, HTTP_HX_REQUEST="true")
+        self.assertContains(response, "Before")
+
+    def test_an_open_area_lists_its_earlier_descriptions_and_a_closed_one_does_not(self):
+        services.save_description(self.area, "Old words")
+        services.save_description(self.area, "New words")
+        opened = self.client.get(reverse("vision:area", args=[self.area.pk]) + "?open=1", HTTP_HX_REQUEST="true")
+        self.assertContains(opened, "Old words")
+        closed = self.client.get(reverse("vision:area", args=[self.area.pk]), HTTP_HX_REQUEST="true")
+        self.assertNotContains(closed, "Old words")
+
+    def test_earlier_versions_change_nothing_else(self):
+        services.save_description(self.area, "A")
+        services.save_description(self.area, "B")
+        self.assertEqual(services.current_description(self.area), "B")

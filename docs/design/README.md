@@ -47,5 +47,4 @@ The main menu (Today, My vision, Habits, Progress) is on every in-app screen and
 
 ## Not built yet
 
-- "Earlier versions" on My vision is designed (R6) and its data is saved, but the screen is not built yet.
 - Viewing and restoring removed items (R29) and filtering goals by status (R11) are not in the first version.

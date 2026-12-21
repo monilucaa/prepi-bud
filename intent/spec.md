@@ -1,6 +1,6 @@
 # Spec: PrepiBud MVP
 
-From: `intent/intent.md` (founder). Status: MVP, agreed and built, apart from viewing earlier versions (R6), which is designed and next. Requirements, journey and designs are in line with each other. Screens live in the design files, and this spec only holds what they must do.
+From: `intent/intent.md` (founder). Status: MVP, agreed and built. Requirements, journey and designs are in line with each other. Screens live in the design files, and this spec only holds what they must do.
 Skills applied: `product-management:write-spec`.
 
 ## User journey
@@ -79,7 +79,7 @@ Skills applied: `product-management:write-spec`.
 - **R3.** The user can create and edit one identity statement of free text, with an example shown on the empty state.
 - **R4.** The life vision starts with seven pre-filled dimensions: Physical health and energy, Mental and emotional wellbeing, Relationships and community, Career and finances, Learning and growth, Hobbies, play and joy, and Lifestyle. The user can rename or remove them and add their own.
 - **R5.** Each dimension's description is optional, and the user can leave any dimension blank. A description is written in the dimension itself and only changes when the user taps Save. Cancel discards what was typed since the last save. The approved explanation of what a life vision is appears before the dimensions and can be reopened from the vision page. The whole vision step can be skipped during setup and filled in later.
-- **R6.** Every edit to the identity statement or a dimension's description saves a new dated version. The user can see earlier versions: under the identity statement, and under each area's description, an "Earlier versions" control opens a list of the previous versions, newest first, each with its date. The current text is not repeated in the list, and with no earlier version it says "No earlier versions yet." An edit does not change goals or any other item.
+- **R6.** Every edit to the identity statement or a dimension's description saves a new dated version. The user can see earlier versions: under the identity statement, and under each area's description, an "Earlier versions" control opens a list of the previous versions, newest first, each with its date. The current text is not repeated in the list, a version that was left blank is not listed, a date shows its year only when it is not this year, and with no earlier version it says "No earlier versions yet." An edit does not change goals or any other item.
 
 ### Goals
 
