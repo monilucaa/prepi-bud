@@ -2,28 +2,12 @@
   "v": 3,
   "attachments": {},
   "boards": {
-    "AddGoal.dc.html": {
-      "h": 1000,
-      "is_interactive": true,
-      "title": "Add a goal",
-      "w": 390,
-      "x": 1410,
-      "y": 1200
-    },
-    "Goals.dc.html": {
-      "h": 1180,
-      "is_interactive": true,
-      "title": "Goals",
-      "w": 390,
-      "x": 940,
-      "y": 1200
-    },
     "Habits.dc.html": {
-      "h": 1100,
+      "h": 1240,
       "is_interactive": true,
       "title": "Habits",
       "w": 390,
-      "x": 1880,
+      "x": 940,
       "y": 1200
     },
     "Identity.dc.html": {
@@ -51,7 +35,7 @@
       "y": 2871
     },
     "Vision.dc.html": {
-      "h": 1300,
+      "h": 1560,
       "is_interactive": true,
       "title": "Life vision",
       "w": 390,
@@ -75,23 +59,15 @@
       "y": 0
     },
     "CreateHabit.dc.html": {
-      "h": 1060,
+      "h": 1000,
       "is_interactive": true,
       "title": "Create a habit",
       "w": 390,
-      "x": 2350,
-      "y": 1200
-    },
-    "HabitDetails.dc.html": {
-      "h": 1060,
-      "is_interactive": true,
-      "title": "Habit details",
-      "w": 390,
-      "x": 2820,
+      "x": 1410,
       "y": 1200
     },
     "MyVision.dc.html": {
-      "h": 844,
+      "h": 960,
       "is_interactive": true,
       "title": "My vision",
       "w": 390,
@@ -99,11 +75,19 @@
       "y": 2871
     },
     "EditGoal.dc.html": {
-      "h": 1000,
+      "h": 1760,
       "is_interactive": true,
-      "title": "Edit goal",
+      "title": "Goal",
       "w": 390,
       "x": 1410,
+      "y": 2871
+    },
+    "Progress.dc.html": {
+      "h": 2350,
+      "is_interactive": true,
+      "title": "Progress",
+      "w": 390,
+      "x": 940,
       "y": 2871
     }
   },
@@ -127,7 +111,7 @@
     "t2": {
       "kind": "title1",
       "maxW": 1800,
-      "text": "2 Setup: identity, vision, goals, habits",
+      "text": "2 Setup: identity, vision and goals, habits",
       "w": 240,
       "x": 0,
       "y": 950
@@ -135,7 +119,7 @@
     "t3": {
       "kind": "title1",
       "maxW": 1800,
-      "text": "3 In the app: Today, My vision, edit goal",
+      "text": "3 In the app: Today, My vision, goal, Progress",
       "w": 240,
       "x": 1,
       "y": 2642
@@ -147,14 +131,12 @@
     "Welcome3Open.dc.html",
     "Identity.dc.html",
     "Vision.dc.html",
-    "Goals.dc.html",
-    "AddGoal.dc.html",
     "Habits.dc.html",
     "CreateHabit.dc.html",
-    "HabitDetails.dc.html",
     "Today.dc.html",
     "MyVision.dc.html",
-    "EditGoal.dc.html"
+    "EditGoal.dc.html",
+    "Progress.dc.html"
   ],
   "pages": [],
   "title": "PrepiBud screens"

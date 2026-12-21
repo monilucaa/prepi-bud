@@ -15,9 +15,9 @@ a{text-decoration:none}
 button,textarea{font-family:inherit}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: linear-gradient(180deg, #FFC3E4 0%, #FFF0F7 18%, #FFFFFF 40%); font-family: 'Quicksand', system-ui, sans-serif; color: #3A1A1A">
+<div style="width: 390px; height: 960px; box-sizing: border-box; position: relative; overflow: hidden; background: linear-gradient(180deg, #FFC3E4 0%, #FFF0F7 18%, #FFFFFF 40%); font-family: 'Quicksand', system-ui, sans-serif; color: #3A1A1A">
 <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 88px; overflow-y: auto; box-sizing: border-box; padding: 64px 24px 24px; display: flex; flex-direction: column; gap: 16px">
-<h1 style="margin: 0 0 4px; font-size: 28px; font-weight: 700; line-height: 1.2; color: #3A1A1A">My vision</h1>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; color: #3A1A1A">My vision</h1><button type="button" aria-label="Add an area of life" style="display: flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; border-radius: 22px; border: 2px solid #FF8DBD; background: #FFFFFF; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="#B20008" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
 <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: 20px; background: #FFFFFF; border: 2px solid #EADFE4">
 <div style="display: flex; align-items: center; justify-content: space-between">
 <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #6B4A4A">MY IDENTITY</span>
@@ -73,6 +73,7 @@ button,textarea{font-family:inherit}
 <button type="button" onClick="{{d.save}}" style="min-height: 44px; padding: 0 24px; border: 0; border-radius: 22px; background: #B20008; color: #FFFFFF; font-size: 14px; font-weight: 700; cursor: pointer">Save</button>
 <button type="button" onClick="{{d.cancel}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #6B4A4A; font-size: 14px; font-weight: 700; cursor: pointer">Cancel</button>
 </div>
+</sc-if>
 <button type="button" onClick="{{d.toggleV}}" aria-expanded="{{d.vExpanded}}" style="display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: transparent; font-size: 13px; font-weight: 600; color: #6B4A4A; text-align: left; cursor: pointer">Earlier versions
 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="{{d.vChevron}}" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 </button>
@@ -89,14 +90,19 @@ button,textarea{font-family:inherit}
 </sc-if>
 </div>
 </sc-if>
-</sc-if>
+<span style="font-size: 14px; font-weight: 700; color: #6B4A4A">Goals for this area</span>
+<div style="display: flex; gap: 8px">
+<label for="{{d.goalId}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden">Add a goal</label>
+<input id="{{d.goalId}}" type="text" placeholder="Add a goal" value="{{d.goalDraft}}" onInput="{{d.onGoalDraft}}" style="flex: 1; min-width: 0; box-sizing: border-box; height: 44px; padding: 0 14px; border-radius: 22px; border: 2px solid #FF8DBD; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 500; color: #3A1A1A">
+<button type="button" onClick="{{d.addGoal}}" aria-label="Add goal" style="display: flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: #FFC3E4; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="#3A1A1A" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+</div>
 <sc-for list="{{d.goals}}" as="g" hint-placeholder-count="1">
-<a href="Goals.dc.html" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 12px; border-radius: 12px; background: #FFF0F7">
-<span style="font-size: 14px; font-weight: 700; color: #3A1A1A">{{g.name}}</span>
-<span style="padding: 2px 10px; border-radius: 12px; background: {{g.bg}}; font-size: 12px; font-weight: 700; color: {{g.fg}}; white-space: nowrap">{{g.label}}</span>
-</a>
+<div style="display: flex; align-items: center; gap: 0; min-height: 48px; padding: 2px 4px 2px 12px; border-radius: 12px; background: #FFF0F7">
+<a href="EditGoal.dc.html" aria-label="Open goal" style="flex: 1; min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-height: 44px; font-size: 14px; font-weight: 700; color: #3A1A1A"><span>{{g.name}}</span><span aria-label="{{g.habitLabel}}" style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 12px; background: #FFFFFF; border: 1px solid #EADFE4; font-size: 12px; font-weight: 700; color: #6B4A4A"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.5-5.8L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.5 5.8L4 15.5M4 20v-4.5h4.5" stroke="#6B4A4A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>{{g.habits}}</span><span style="display: {{g.badgeShow}}; padding: 2px 10px; border-radius: 12px; background: {{g.bg}}; font-size: 12px; font-weight: 700; color: {{g.fg}}; white-space: nowrap">{{g.label}}</span></a>
+<a href="EditGoal.dc.html" aria-label="Edit goal" style="display: flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 44px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 14l1-3.5L11.5 2l2.5 2.5L5.5 13 2 14z" stroke="#6B4A4A" stroke-width="1.6" stroke-linejoin="round"></path></svg></a>
+<a href="EditGoal.dc.html" aria-label="Remove goal" style="display: flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 44px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+</div>
 </sc-for>
-<a href="AddGoal.dc.html" aria-label="Add a goal" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; border: 2px solid #FF8DBD; background: #FFFFFF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="#B20008" stroke-width="2.4" stroke-linecap="round"/></svg></a>
 </div>
 </sc-if>
 </div>
@@ -109,12 +115,12 @@ button,textarea{font-family:inherit}
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.3 6.4 20.3l1.2-6.3L3 9.6l6.3-.8L12 3z" stroke="#B20008" stroke-width="2" stroke-linejoin="round"></path></svg>My vision</a>
 <a href="Habits.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 64px; min-height: 44px; font-size: 12px; font-weight: 700; color: #6B4A4A">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.5-5.8L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.5 5.8L4 15.5M4 20v-4.5h4.5" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Habits</a>
-<a href="Today.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 64px; min-height: 44px; font-size: 12px; font-weight: 700; color: #6B4A4A">
+<a href="Progress.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 64px; min-height: 44px; font-size: 12px; font-weight: 700; color: #6B4A4A">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20V9" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round"></path></svg>Progress</a>
 </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":960}}'>
 class Component extends DCLogic {
 componentDidMount() {
 try {
@@ -146,15 +152,15 @@ ss.setItem(K, JSON.stringify(st));
 constructor(props) {
 super(props);
 this.state = {
-id: { text: 'I am a curious, calm person who looks after my body so I can keep learning, working and laughing with the people I love.', open: false, editing: false, draft: '', vOpen: false, versions: [{ date: '16 Nov', text: 'I am a curious person.' }] },
+id: { text: 'I am a curious, calm person who looks after my body so I can keep learning, working and laughing with the people I love.', open: false, editing: false, draft: '', extra: [], goalDraft: '', vOpen: false, versions: [{ date: '16 Nov', text: 'I am a curious person.' }] },
 dims: [
-{ desc: 'I feel strong and full of energy, and I can move freely well into old age.', unsure: false, open: false, editing: false, draft: '', vOpen: false, versions: [{ date: '16 Nov', text: 'I feel okay most days.' }] },
-{ desc: '', unsure: false, open: false, editing: false, draft: '', vOpen: false, versions: [] },
-{ desc: '', unsure: false, open: false, editing: false, draft: '', vOpen: false, versions: [] },
-{ desc: '', unsure: false, open: false, editing: false, draft: '', vOpen: false, versions: [] },
-{ desc: '', unsure: false, open: false, editing: false, draft: '', vOpen: false, versions: [] },
-{ desc: '', unsure: false, open: false, editing: false, draft: '', vOpen: false, versions: [] },
-{ desc: '', unsure: false, open: false, editing: false, draft: '', vOpen: false, versions: [] }
+{ desc: 'I feel strong and full of energy, and I can move freely well into old age.', unsure: false, open: false, editing: false, draft: '', extra: [], goalDraft: '', vOpen: false, versions: [{ date: '16 Nov', text: 'I feel okay most days.' }] },
+{ desc: '', unsure: false, open: false, editing: false, draft: '', extra: [], goalDraft: '', vOpen: false, versions: [] },
+{ desc: '', unsure: false, open: false, editing: false, draft: '', extra: [], goalDraft: '', vOpen: false, versions: [] },
+{ desc: '', unsure: false, open: false, editing: false, draft: '', extra: [], goalDraft: '', vOpen: false, versions: [] },
+{ desc: '', unsure: false, open: false, editing: false, draft: '', extra: [], goalDraft: '', vOpen: false, versions: [] },
+{ desc: '', unsure: false, open: false, editing: false, draft: '', extra: [], goalDraft: '', vOpen: false, versions: [] },
+{ desc: '', unsure: false, open: false, editing: false, draft: '', extra: [], goalDraft: '', vOpen: false, versions: [] }
 ]
 };
 }
@@ -162,10 +168,10 @@ renderVals() {
 const idState = this.state.id;
 const setId = (patch) => this.setState({ id: Object.assign({}, this.state.id, patch) });
 const chip = { new: ['#FFC3E4', '#3A1A1A', 'New'], progress: ['#FFFFFF', '#6B4A4A', 'In progress'], achieved: ['#E6F6E9', '#00701A', 'Achieved'], paused: ['#EADFE4', '#6B4A4A', 'Paused'], dropped: ['#EADFE4', '#6B4A4A', 'Dropped'] };
-const goal = (name, st) => ({ name, bg: chip[st][0], fg: chip[st][1], label: chip[st][2] });
+const goal = (name, st, n = 0) => ({ name, habits: n, habitLabel: n + (n === 1 ? ' active habit' : ' active habits'), bg: chip[st][0], fg: chip[st][1], label: chip[st][2], badgeShow: st === 'new' ? 'none' : 'inline-block' });
 const defs = [
-{ name: 'Physical health and energy', goals: [goal('Keep or improve strength', 'new'), goal('Nourishing your body', 'new')] },
-{ name: 'Mental and emotional wellbeing', goals: [goal('Live happily and in line with your identity', 'new')] },
+{ name: 'Physical health and energy', goals: [goal('Keep or improve strength', 'new', 1), goal('Nourishing your body', 'new', 1)] },
+{ name: 'Mental and emotional wellbeing', goals: [goal('Live happily and in line with your identity', 'new', 1)] },
 { name: 'Relationships and community', goals: [] },
 { name: 'Career and finances', goals: [] },
 { name: 'Learning and growth', goals: [] },
@@ -176,6 +182,7 @@ const dims = defs.map((def, i) => {
 const s = this.state.dims[i];
 const setDim = (patch) => this.setState({ dims: this.state.dims.map((x, j) => j === i ? Object.assign({}, x, patch) : x) });
 const empty = !s.desc;
+const allGoals = def.goals.concat(s.extra.map((t) => goal(t, 'new')));
 return {
 name: def.name,
 open: s.open,
@@ -184,8 +191,12 @@ chevron: s.open ? 'M4 10l4-4 4 4' : 'M4 6l4 4 4-4',
 border: s.open ? '#FF8DBD' : '#EADFE4',
 toggle: () => setDim({ open: !s.open, editing: false, vOpen: false }),
 descId: 'dimdesc' + i,
-summary: def.goals.length === 0 ? '' : (def.goals.length === 1 ? '1 goal' : def.goals.length + ' goals'),
-goals: def.goals,
+summary: allGoals.length === 0 ? '' : (allGoals.length === 1 ? '1 goal' : allGoals.length + ' goals'),
+goals: allGoals,
+goalId: 'mvgoal' + i,
+goalDraft: s.goalDraft,
+onGoalDraft: (e) => setDim({ goalDraft: e.target.value }),
+addGoal: () => { const t = s.goalDraft.trim(); if (t) setDim({ extra: s.extra.concat([t]), goalDraft: '' }); },
 text: s.desc || 'Describe your best life here',
 textColor: empty ? '#6B4A4A' : '#3A1A1A',
 editLabel: 'Edit description of ' + def.name,

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Edit goal</title>
+<title>Goal</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -15,11 +15,23 @@ a{text-decoration:none}
 input,textarea{font-family:inherit}
 </style>
 </helmet>
-<div style="width: 390px; height: 1000px; box-sizing: border-box; overflow: hidden; padding: 64px 24px 40px; display: flex; flex-direction: column; gap: 20px; background: linear-gradient(180deg, #FFC3E4 0%, #FFF0F7 18%, #FFFFFF 100%); font-family: 'Quicksand', system-ui, sans-serif; color: #3A1A1A">
-<a href="GoalDetails.dc.html" data-back="true" style="display: flex; align-items: center; gap: 4px; min-height: 44px; font-size: 14px; font-weight: 700; color: #6B4A4A">
+<div style="width: 390px; height: 1760px; box-sizing: border-box; overflow: hidden; padding: 64px 24px 40px; display: flex; flex-direction: column; gap: 20px; background: linear-gradient(180deg, #FFC3E4 0%, #FFF0F7 18%, #FFFFFF 100%); font-family: 'Quicksand', system-ui, sans-serif; color: #3A1A1A">
+<a href="Vision.dc.html" data-back="true" style="display: flex; align-items: center; gap: 4px; min-height: 44px; font-size: 14px; font-weight: 700; color: #6B4A4A">
 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 4l-4 4 4 4" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
 Back</a>
-<h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; color: #3A1A1A">Edit goal</h1>
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; color: #3A1A1A">Goal</h1>
+<button type="button" onClick="{{askRemove}}" aria-label="Remove goal" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+</div>
+<sc-if value="{{removing}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 16px; background: #FFF0F7; border: 2px solid #FF8DBD">
+<span style="font-size: 14px; font-weight: 600; line-height: 1.5; color: #3A1A1A">Remove this goal? Its habits leave Today's plan. Your history is kept.</span>
+<div style="display: flex; justify-content: flex-end; gap: 4px">
+<button type="button" onClick="{{keep}}" style="min-height: 32px; padding: 0 12px; border: 0; background: transparent; font-family: inherit; font-size: 13px; font-weight: 700; color: #6B4A4A; cursor: pointer">Keep it</button>
+<a href="Vision.dc.html" style="display: flex; align-items: center; min-height: 32px; padding: 0 16px; border-radius: 16px; background: #B20008; font-size: 13px; font-weight: 700; color: #FFFFFF">Remove</a>
+</div>
+</div>
+</sc-if>
 <div style="display: flex; flex-direction: column; gap: 6px">
 <span style="font-size: 14px; font-weight: 600; color: #3A1A1A">Area of life</span>
 <span style="display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 16px; border-radius: 16px; border: 2px solid #EADFE4; background: #FFFFFF; font-size: 16px; font-weight: 500; color: #3A1A1A">Physical health and energy
@@ -64,11 +76,41 @@ Back</a>
 <input id="gdate" type="text" placeholder="e.g. 31 December 2026" style="box-sizing: border-box; height: 48px; padding: 0 16px; border-radius: 16px; border: 2px solid #EADFE4; background: #FFFFFF; font-size: 16px; font-weight: 500; color: #3A1A1A">
 <span style="font-size: 13px; font-weight: 500; color: #6B4A4A">Leave it empty if this is something you want to keep doing.</span>
 </div>
-<div style="flex: 1"></div>
-<div style="display: flex; gap: 12px"><a href="GoalDetails.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 24px; border: 2px solid #EADFE4; background: #FFFFFF; color: #3A1A1A; font-size: 14px; font-weight: 700">Cancel</a><a href="GoalDetails.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 24px; background: #B20008; color: #FFFFFF; font-size: 14px; font-weight: 700">Save</a></div>
+<div style="display: flex; gap: 12px"><a href="Vision.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 24px; border: 2px solid #EADFE4; background: #FFFFFF; color: #3A1A1A; font-size: 14px; font-weight: 700">Cancel</a><a href="Vision.dc.html" style="flex: 1; display: flex; align-items: center; justify-content: center; height: 48px; border-radius: 24px; background: #B20008; color: #FFFFFF; font-size: 14px; font-weight: 700">Save</a></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 2px solid #EADFE4">
+<span style="font-size: 14px; font-weight: 700; color: #6B4A4A">Habits for this goal</span>
+<a href="Habits.dc.html" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 4px 16px; border-radius: 12px; background: #FFF0F7"><span style="font-size: 14px; font-weight: 700; color: #3A1A1A">Strength training</span><span style="font-size: 13px; font-weight: 600; color: #6B4A4A">3 times a week</span></a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px; padding-top: 16px; border-top: 2px solid #EADFE4">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<label for="gstatus" style="font-size: 14px; font-weight: 600; color: #3A1A1A">Status</label>
+<select id="gstatus" style="box-sizing: border-box; min-width: 160px; height: 44px; padding: 0 12px; border-radius: 22px; border: 2px solid #EADFE4; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 700; color: #3A1A1A">
+<option value="new" selected>New</option>
+<option value="progress">In progress</option>
+<option value="achieved">Achieved</option>
+<option value="paused">Paused</option>
+<option value="dropped">Dropped</option>
+</select>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="gupdate" style="font-size: 14px; font-weight: 600; color: #3A1A1A">Log an update</label>
+<textarea id="gupdate" rows="2" placeholder="What happened?" style="box-sizing: border-box; padding: 12px 16px; border-radius: 16px; border: 2px solid #EADFE4; background: #FFFFFF; font-family: inherit; font-size: 16px; font-weight: 500; color: #3A1A1A; resize: none"></textarea>
+<span style="align-self: flex-end; display: flex; align-items: center; min-height: 44px; padding: 0 24px; border-radius: 22px; background: #B20008; color: #FFFFFF; font-size: 14px; font-weight: 700">Add update</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 600; color: #3A1A1A">History</span>
+<button type="button" onClick="{{toggleLong}}" aria-expanded="{{longExpanded}}" style="display: flex; align-items: flex-start; gap: 12px; width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; background: #FFFFFF; border: 2px solid #EADFE4; text-align: left; font-family: inherit; cursor: pointer">
+<span style="flex: none; min-width: 48px; font-size: 12px; font-weight: 700; line-height: 1.8; color: #6B4A4A">19 Nov</span>
+<span style="flex: 1; min-width: 0; font-size: 14px; font-weight: 500; line-height: 1.5; color: #3A1A1A; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: {{longLines}}; overflow: hidden">Second session done. I started with the leg press and the rowing machine, then finished with some stretching. My knees felt fine, but I should ask the trainer about my squat form next time.</span>
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="flex: none; margin-top: 3px"><path d="{{longArrow}}" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</button>
+<div style="display: flex; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #FFFFFF; border: 2px solid #EADFE4"><span style="flex: none; min-width: 48px; font-size: 12px; font-weight: 700; line-height: 1.8; color: #6B4A4A">17 Nov</span><span style="font-size: 14px; font-weight: 500; line-height: 1.5; color: #3A1A1A">Did my first session at the gym.</span></div>
+<div style="display: flex; gap: 12px; padding: 10px 12px; border-radius: 12px; background: #FFFFFF; border: 2px solid #EADFE4"><span style="flex: none; min-width: 48px; font-size: 12px; font-weight: 700; line-height: 1.8; color: #6B4A4A">16 Nov</span><span style="font-size: 14px; font-weight: 600; line-height: 1.5; color: #6B4A4A">Status set to New</span></div>
+</div>
+</div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1760}}'>
 class Component extends DCLogic {
 componentDidMount() {
 try {
@@ -99,11 +141,18 @@ ss.setItem(K, JSON.stringify(st));
 }
 constructor(props) {
 super(props);
-this.state = { mode: 'state' };
+this.state = { mode: 'state', removing: false, longOpen: false };
 }
 renderVals() {
 const n = this.state.mode === 'number';
 return {
+removing: this.state.removing,
+askRemove: () => this.setState({ removing: true }),
+keep: () => this.setState({ removing: false }),
+longExpanded: this.state.longOpen ? 'true' : 'false',
+longLines: this.state.longOpen ? '20' : '2',
+longArrow: this.state.longOpen ? 'M4 10l4-4 4 4' : 'M4 6l4 4 4-4',
+toggleLong: () => this.setState({ longOpen: !this.state.longOpen }),
 isNumber: n,
 isState: !n,
 numPressed: n ? 'true' : 'false',

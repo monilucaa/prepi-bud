@@ -40,10 +40,14 @@ input{font-family:inherit}
 <button type="button" onClick="{{toggleFoods}}" aria-pressed="{{foodsPressed}}" aria-label="Mostly whole foods done" style="flex: none; width: 48px; height: 48px; padding: 0; border-radius: 24px; background: {{foodsBg}}; border: 2px solid {{foodsBorder}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 12.5l4 4 8-9" stroke="{{foodsCheck}}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 </button>
-<div style="display: flex; flex-direction: column; gap: 2px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
 <span style="font-size: 16px; font-weight: 700; color: #3A1A1A">Mostly whole foods</span>
 <span style="font-size: 14px; font-weight: 500; color: #6B4A4A">Nourishing your body</span>
+<sc-if value="{{foodsIsNo}}" hint-placeholder-val="{{false}}"><span style="font-size: 12px; font-weight: 700; color: #6B4A4A">Not met</span></sc-if>
 </div>
+<button type="button" onClick="{{toggleFoodsNo}}" aria-pressed="{{foodsNoPressed}}" aria-label="Mostly whole foods not met" style="flex: none; width: 48px; height: 48px; padding: 0; border-radius: 24px; background: {{foodsNoBg}}; border: 2px solid {{foodsNoBorder}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="{{foodsNoCheck}}" stroke-width="3" stroke-linecap="round"></path></svg>
+</button>
 </div>
 <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 20px; background: #FFFFFF; border: 2px solid #EADFE4">
 <div style="display: flex; align-items: center; gap: 16px">
@@ -114,7 +118,7 @@ input{font-family:inherit}
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.3 6.4 20.3l1.2-6.3L3 9.6l6.3-.8L12 3z" stroke="#6B4A4A" stroke-width="2" stroke-linejoin="round"></path></svg>My vision</a>
 <a href="Habits.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 64px; min-height: 44px; font-size: 12px; font-weight: 700; color: #6B4A4A">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.5-5.8L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.5 5.8L4 15.5M4 20v-4.5h4.5" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Habits</a>
-<a href="Today.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 64px; min-height: 44px; font-size: 12px; font-weight: 700; color: #6B4A4A">
+<a href="Progress.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 64px; min-height: 44px; font-size: 12px; font-weight: 700; color: #6B4A4A">
 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20V9" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round"></path></svg>Progress</a>
 </nav>
 </div>
@@ -155,6 +159,7 @@ identityOpen: false,
 weekOpen: false,
 sel: 2,
 foods: [false, false, false],
+foodsNo: [false, false, false],
 strength: [false, false, false],
 gratDone: [false, false, false],
 dayDone: [false, false, false],
@@ -203,7 +208,13 @@ foodsBg: st.foods[sel] ? '#00891F' : '#FFFFFF',
 foodsBorder: st.foods[sel] ? '#00891F' : '#EADFE4',
 foodsCheck: st.foods[sel] ? '#FFFFFF' : '#EADFE4',
 foodsPressed: st.foods[sel] ? 'true' : 'false',
-toggleFoods: () => put('foods', sel, !st.foods[sel]),
+toggleFoods: () => this.setState({ foods: st.foods.map((x, j) => (j === sel ? !x : x)), foodsNo: st.foodsNo.map((x, j) => (j === sel ? false : x)) }),
+foodsIsNo: st.foodsNo[sel],
+foodsNoBg: st.foodsNo[sel] ? '#6B4A4A' : '#FFFFFF',
+foodsNoBorder: st.foodsNo[sel] ? '#6B4A4A' : '#EADFE4',
+foodsNoCheck: st.foodsNo[sel] ? '#FFFFFF' : '#EADFE4',
+foodsNoPressed: st.foodsNo[sel] ? 'true' : 'false',
+toggleFoodsNo: () => this.setState({ foodsNo: st.foodsNo.map((x, j) => (j === sel ? !x : x)), foods: st.foods.map((x, j) => (j === sel ? false : x)) }),
 gratEntries: entries,
 gratCount: entries.length + ' of 3',
 gratText: st.gratText,
