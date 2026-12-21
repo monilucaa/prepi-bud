@@ -1,6 +1,6 @@
 # Intent: PrepiBud MVP
 
-Status: DRAFT v8 for review · Date: 2026-11-20 · Owner: founder (also first user)
+Status: MVP built, in a month of use by the founder · Updated: 2026-12-16 · Owner: founder (also first user)
 
 ## Problem
 
@@ -19,7 +19,7 @@ Concretely, the MVP lets the user:
 1. **Define their identity, vision and goals** across all dimensions of life, so that habits can be derived from them.
 2. **See where their habits come from.** Every habit they track is visibly linked to a goal, which belongs to a dimension of their vision, which rests on their identity statement.
 3. **Adopt predefined habits.** Two physical-health habits and one gratefulness practice are offered, each linked to a sample goal. The must-haves are highlighted and preselected, and each habit cites the studies behind it.
-4. **See this week's progress on Today, and how they are doing on a Progress screen.** Seeing progress is what keeps users motivated, so Progress is part of the MVP: colour-coded weeks and months of habit consistency by priority, how each goal is moving, and highlights when a goal is achieved. The founder will test this over about one month.
+4. **See this week's progress on Today, and how they are doing on a Progress screen.** Seeing progress is what keeps users motivated, so Progress is part of the MVP: habit consistency over a range the user chooses, shown by priority with a colour and a trend, colour-coded weeks and months, how each goal is moving, a weekly review, and highlights when a goal is achieved. The founder will test this over about one month.
 
 How this works:
 

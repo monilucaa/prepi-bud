@@ -27,6 +27,7 @@
       <button type="submit" class="btn-primary btn-sm">Save</button>
     </div>
   </form>
+  <div class="area-versions">{% include "vision/_versions.html" with versions=versions %}</div>
   <div class="area-goals">
     <span class="group-title">Goals for this area</span>
     <form class="add-goal" hx-post="{% url 'goals:add' dimension.pk %}" hx-target="#area-{{ dimension.pk }}" hx-swap="outerHTML">

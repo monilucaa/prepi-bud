@@ -597,3 +597,12 @@ a.week-day { text-decoration: none; }
 .band-low, .trend-down { color: #B20008; }
 .pg-trend { margin-left: 6px; font-weight: 700; }
 .trend-flat { color: var(--ink-secondary); }
+.versions summary { display: flex; align-items: center; gap: 6px; min-height: 44px; font-size: 13px; font-weight: 600; color: var(--ink-secondary); cursor: pointer; list-style: none; }
+.versions summary::-webkit-details-marker { display: none; }
+.versions[open] summary svg { transform: rotate(180deg); }
+.versions-list { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; padding: 12px; border-radius: 12px; background: var(--pink-light); }
+.version { display: flex; flex-direction: column; gap: 2px; }
+.version-date { font-size: 12px; font-weight: 700; color: var(--ink-secondary); }
+.version-text { font-size: 13px; font-weight: 500; line-height: 1.45; color: var(--ink); white-space: pre-line; }
+.version-text.muted { color: var(--ink-secondary); }
+.area-versions { padding: 0 16px; }

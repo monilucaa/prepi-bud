@@ -14,12 +14,33 @@ DEFAULT_DIMENSIONS = [
 ]
 
 
+# Earlier versions -----------------------------------------------------------
+
+def _version_list(versions, field):
+    """Earlier versions for display, newest first: {date, text}. The current one (newest) and blank ones are left out (R6)."""
+    today = timezone.localdate()
+    shown = []
+    for version in list(versions)[1:]:
+        text = getattr(version, field)
+        if not text.strip():
+            continue
+        day = timezone.localdate(version.created_at)
+        label = f"{day.day} {day:%b}" + (f" {day.year}" if day.year != today.year else "")
+        shown.append({"date": label, "text": text})
+    return shown
+
+
 # Identity -------------------------------------------------------------------
 
 def current_identity(user):
     """The newest identity statement, or an empty string if none was written yet."""
     version = user.identity_versions.first()
     return version.statement if version else ""
+
+
+def earlier_identities(user):
+    """The identity statements before the current one, newest first (R6)."""
+    return _version_list(user.identity_versions.all(), "statement")
 
 
 def save_identity(user, statement):
@@ -72,6 +93,11 @@ def archive_dimension(dimension):
 def current_description(dimension):
     version = dimension.versions.first()
     return version.description if version else ""
+
+
+def earlier_descriptions(dimension):
+    """The descriptions of an area before the current one, newest first (R6)."""
+    return _version_list(dimension.versions.all(), "description")
 
 
 def save_description(dimension, description):

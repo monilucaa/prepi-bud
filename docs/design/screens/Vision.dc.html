@@ -15,14 +15,16 @@ a{text-decoration:none}
 button,input,textarea{font-family:inherit}
 </style>
 </helmet>
-<div style="width: 390px; height: 1300px; box-sizing: border-box; position: relative; overflow: hidden; padding: 72px 24px 40px; display: flex; flex-direction: column; gap: 24px; background: linear-gradient(180deg, #FFC3E4 0%, #FFF0F7 22%, #FFFFFF 100%); font-family: 'Quicksand', system-ui, sans-serif; color: #3A1A1A">
+<div style="width: 390px; height: 1560px; box-sizing: border-box; position: relative; overflow: hidden; padding: 72px 24px 40px; display: flex; flex-direction: column; gap: 24px; background: linear-gradient(180deg, #FFC3E4 0%, #FFF0F7 22%, #FFFFFF 100%); font-family: 'Quicksand', system-ui, sans-serif; color: #3A1A1A">
 <a href="Identity.dc.html" data-back="true" style="position: absolute; top: 20px; left: 12px; display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px; font-size: 14px; font-weight: 700; color: #6B4A4A">
 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 4l-4 4 4 4" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
 Back</a>
+<sc-if value="{{showAddButton}}" hint-placeholder-val="{{true}}">
+<button type="button" onClick="{{startAdd}}" aria-label="Add an area of life" style="position: absolute; top: 20px; right: 12px; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; border: 2px solid #FF8DBD; background: #FFFFFF; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="#B20008" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+</sc-if>
 <div style="position: absolute; right: 16px; top: 72px; display: flex; flex-direction: column; align-items: center; gap: 8px" aria-hidden="true">
 <span style="width: 8px; height: 8px; border-radius: 4px; background: #FF8DBD"></span>
 <span style="width: 8px; height: 24px; border-radius: 4px; background: #B20008"></span>
-<span style="width: 8px; height: 8px; border-radius: 4px; background: #FF8DBD"></span>
 <span style="width: 8px; height: 8px; border-radius: 4px; background: #FF8DBD"></span>
 </div>
 <div style="display: flex; flex-direction: column; gap: 12px; padding-right: 20px">
@@ -46,6 +48,21 @@ Back</a>
 <label for="{{area.fieldId}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden">In your best life, how does this look?</label>
 <textarea id="{{area.fieldId}}" rows="4" value="{{area.text}}" onInput="{{area.onText}}" placeholder="In your best life, how does this look?" style="box-sizing: border-box; width: 100%; padding: 12px; border-radius: 12px; border: 2px solid #EADFE4; background: #FFFFFF; font-size: 16px; font-weight: 500; line-height: 1.5; color: #3A1A1A; resize: none"></textarea>
 <div style="display: flex; justify-content: flex-end; align-items: center; gap: 4px"><button type="button" onClick="{{area.cancelText}}" style="min-height: 32px; padding: 0 12px; border: 0; background: transparent; font-size: 13px; font-weight: 700; color: #6B4A4A; cursor: pointer">Cancel</button><button type="button" onClick="{{area.save}}" style="min-height: 32px; padding: 0 16px; border: 0; border-radius: 16px; background: #B20008; color: #FFFFFF; font-size: 13px; font-weight: 700; cursor: pointer">Save</button></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 4px">
+<span style="font-size: 14px; font-weight: 700; color: #6B4A4A">Goals for this area</span>
+<div style="display: flex; gap: 8px">
+<label for="{{area.goalId}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden">Add a goal</label>
+<input id="{{area.goalId}}" type="text" placeholder="Add a goal" value="{{area.goalDraft}}" onInput="{{area.onGoalDraft}}" style="flex: 1; min-width: 0; box-sizing: border-box; height: 44px; padding: 0 14px; border-radius: 22px; border: 2px solid #FF8DBD; background: #FFFFFF; font-family: inherit; font-size: 14px; font-weight: 500; color: #3A1A1A">
+<button type="button" onClick="{{area.addGoal}}" aria-label="Add goal" style="display: flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: #FFC3E4; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="#3A1A1A" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+</div>
+<sc-for list="{{area.goals}}" as="g" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; min-height: 48px; padding: 2px 4px 2px 12px; border-radius: 12px; background: #FFF0F7">
+<a href="EditGoal.dc.html" aria-label="Open goal" style="flex: 1; min-width: 0; display: flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700; color: #3A1A1A">{{g.name}}</a>
+<a href="EditGoal.dc.html" aria-label="Edit goal" style="display: flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 44px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 14l1-3.5L11.5 2l2.5 2.5L5.5 13 2 14z" stroke="#6B4A4A" stroke-width="1.6" stroke-linejoin="round"></path></svg></a>
+<a href="EditGoal.dc.html" aria-label="Remove goal" style="display: flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 44px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+</div>
+</sc-for>
+</div>
 </sc-if>
 <sc-if value="{{area.editing}}" hint-placeholder-val="{{false}}">
 <label for="{{area.nameId}}" style="font-size: 14px; font-weight: 600; color: #6B4A4A">Area name</label>
@@ -66,9 +83,6 @@ Back</a>
 </sc-if>
 </div>
 </sc-for>
-<sc-if value="{{showAddButton}}" hint-placeholder-val="{{true}}">
-<button type="button" onClick="{{startAdd}}" aria-label="Add an area of life" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; border: 2px solid #FF8DBD; background: #FFFFFF; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="#B20008" stroke-width="2.4" stroke-linecap="round"/></svg></button>
-</sc-if>
 <sc-if value="{{adding}}" hint-placeholder-val="{{false}}">
 <div style="padding: 16px; border-radius: 16px; background: #FFFFFF; border: 2px solid #FF8DBD; display: flex; flex-direction: column; gap: 12px">
 <label for="newArea" style="font-size: 14px; font-weight: 600; color: #6B4A4A">Name of the new area</label>
@@ -82,12 +96,12 @@ Back</a>
 </div>
 <div style="flex: 1"></div>
 <div style="display: flex; flex-direction: column; gap: 4px">
-<a href="Goals.dc.html" style="display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 28px; background: #B20008; color: #FFFFFF; font-size: 16px; font-weight: 700">Continue</a>
-<a href="Goals.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 44px; font-size: 14px; font-weight: 700; color: #6B4A4A">Skip for now</a>
+<a href="Habits.dc.html" style="display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 28px; background: #B20008; color: #FFFFFF; font-size: 16px; font-weight: 700">Continue</a>
+<a href="Habits.dc.html" style="display: flex; align-items: center; justify-content: center; min-height: 44px; font-size: 14px; font-weight: 700; color: #6B4A4A">Skip for now</a>
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1300}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1560}}'>
 class Component extends DCLogic {
 componentDidMount() {
 try {
@@ -120,13 +134,13 @@ constructor(props) {
 super(props);
 this.state = {
 areas: [
-{ id: 1, name: 'Physical health and energy', open: true, status: '', mode: 'view', text: '', savedText: '', saved: false },
-{ id: 2, name: 'Mental and emotional wellbeing', open: false, status: '', mode: 'view', text: '', savedText: '', saved: false },
-{ id: 3, name: 'Relationships and community', open: false, status: '', mode: 'view', text: '', savedText: '', saved: false },
-{ id: 4, name: 'Career and finances', open: false, status: '', mode: 'view', text: '', savedText: '', saved: false },
-{ id: 5, name: 'Learning and growth', open: false, status: '', mode: 'view', text: '', savedText: '', saved: false },
-{ id: 6, name: 'Hobbies, play and joy', open: false, status: '', mode: 'view', text: '', savedText: '', saved: false },
-{ id: 7, name: 'Lifestyle', open: false, status: '', mode: 'view', text: '', savedText: '', saved: false }
+{ id: 1, name: 'Physical health and energy', open: true, status: '', mode: 'view', text: '', savedText: '', saved: false, goals: ['Keep or improve strength', 'Nourishing your body'], goalDraft: '' },
+{ id: 2, name: 'Mental and emotional wellbeing', open: false, status: '', mode: 'view', text: '', savedText: '', saved: false, goals: ['Live happily and in line with your identity'], goalDraft: '' },
+{ id: 3, name: 'Relationships and community', open: false, status: '', mode: 'view', text: '', savedText: '', saved: false, goals: [], goalDraft: '' },
+{ id: 4, name: 'Career and finances', open: false, status: '', mode: 'view', text: '', savedText: '', saved: false, goals: [], goalDraft: '' },
+{ id: 5, name: 'Learning and growth', open: false, status: '', mode: 'view', text: '', savedText: '', saved: false, goals: [], goalDraft: '' },
+{ id: 6, name: 'Hobbies, play and joy', open: false, status: '', mode: 'view', text: '', savedText: '', saved: false, goals: [], goalDraft: '' },
+{ id: 7, name: 'Lifestyle', open: false, status: '', mode: 'view', text: '', savedText: '', saved: false, goals: [], goalDraft: '' }
 ],
 draft: '', adding: false, newName: '', nextId: 8
 };
@@ -145,7 +159,12 @@ showView: view, text: a.text, savedMark: a.saved && !a.open && view, showTools: 
 draft: this.state.draft,
 unsurePressed: a.status === 'Unsure' ? 'true' : 'false', unsureBg: a.status === 'Unsure' ? '#FFF0F7' : '#FFFFFF', unsureBorder: a.status === 'Unsure' ? '#FF8DBD' : '#EADFE4',
 skipPressed: a.status === 'Skip' ? 'true' : 'false', skipBg: a.status === 'Skip' ? '#FFF0F7' : '#FFFFFF', skipBorder: a.status === 'Skip' ? '#FF8DBD' : '#EADFE4',
-onText: (e) => upd(a.id, { text: e.target.value, saved: false }),
+goals: a.goals.map((t) => ({ name: t })),
+goalId: 'goal' + a.id,
+goalDraft: a.goalDraft,
+onGoalDraft: (e) => upd(a.id, { goalDraft: e.target.value }),
+addGoal: () => { const t = a.goalDraft.trim(); if (t) upd(a.id, { goals: a.goals.concat([t]), goalDraft: '' }); },
+onText: (e) => upd(a.id, { text: e.target.value, saved: false, goals: [], goalDraft: '' }),
 save: () => upd(a.id, { savedText: a.text, saved: !!a.text.trim(), open: false }),
 cancelText: () => upd(a.id, { text: a.savedText, saved: !!a.savedText.trim(), open: false }),
 toggle: () => upd(a.id, { open: !a.open, mode: 'view' }),
@@ -170,7 +189,7 @@ onNewName: (e) => this.setState({ newName: e.target.value }),
 saveAdd: () => {
 const t = this.state.newName.trim();
 if (!t) return;
-this.setState({ areas: this.state.areas.concat([{ id: this.state.nextId, name: t, open: true, status: '', mode: 'view', text: '', savedText: '', saved: false }]), nextId: this.state.nextId + 1, adding: false, newName: '' });
+this.setState({ areas: this.state.areas.concat([{ id: this.state.nextId, name: t, open: true, status: '', mode: 'view', text: '', savedText: '', saved: false, goals: [], goalDraft: '' }]), nextId: this.state.nextId + 1, adding: false, newName: '' });
 }
 };
 }

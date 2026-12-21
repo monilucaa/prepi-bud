@@ -1,6 +1,6 @@
 # Screen designs
 
-A reference snapshot of the approved screens, taken 2026-11-23. The live, editable designs are in the Claude Design artifact "PrepiBud screens". If the two differ, the artifact is newer, and this snapshot should be refreshed when the designs change.
+A reference snapshot of the approved screens, last refreshed 2026-12-16 to match the MVP. The live, editable designs are in the Claude Design artifact "PrepiBud screens". If the two differ, the artifact is newer, and this snapshot should be refreshed when the designs change.
 
 `screens/` holds one `.dc.html` file per screen and `canvas.json`, which places them on the canvas. They are design prototypes, not application code: build the real screens as Django templates and use these only as the visual and behavioural reference. The mascot image in the welcome and identity screens is stored in the artifact and is not part of this snapshot. Use `static/brand/` for the real files.
 
@@ -16,11 +16,11 @@ Requirement numbers refer to `intent/spec.md`.
 | Identity (`Identity`) | Write the identity statement | R3 |
 | Life vision (`Vision`) | Areas of life: describe, rename, remove, add | R4, R5, R6 |
 | Vision (`Vision`, `MyVision`) | Each area opens to its description and, below it, its goals with a quick "Add a goal" name field; goals link to their screen | R5, R7, R12 |
-| Habits (`Habits`) | Habit list, adopt, pause, resume, done, "?" evidence | R14 to R20, R28, R33 |
+| Habits (`Habits`) | Habit list, adopt, edit, pause, resume, done, cancel, "?" evidence | R14 to R20, R28, R33 |
 | Create a habit (`CreateHabit`) | Own habit linked to one goal | R14, R15 |
-| Habit details (`HabitDetails`) | Edit a habit, change status | R15, R28, R33 |
-| Today's plan (`Today`) | Daily habits, weekly section, gratitude, past days, "Done for today" | R21 to R25, R28, R34 |
-| My vision (`MyVision`) | Identity, areas and their goals, earlier versions | R3 to R7 |
+| Today's plan (`Today`) | Daily habits with done and not met, weekly section, gratitude, past days, "Done for today" | R21 to R25, R28, R34 |
+| My vision (`MyVision`) | Identity, areas and their goals, "Earlier versions" under the identity and under each area's description | R3 to R7 |
+| Progress (`Progress`) | Range chips, weekly review, this week, monthly overview, highlights, habits and goals with colour and trend | R27, R35 to R43 |
 | Goal (`EditGoal`) | Area, name, the state you want to reach, number or state, optional target date (empty means ongoing), status, updates and history; trash to remove | R7, R8, R9, R10 |
 
 The main menu (Today, My vision, Habits, Progress) is on every in-app screen and absent during setup (R32).
@@ -43,13 +43,8 @@ The main menu (Today, My vision, Habits, Progress) is on every in-app screen and
 - On Life vision a description saves with Save and Cancel. There is no "Unsure" or "Skip" anywhere.
 - On Habit details the goal stays a link to the goal and is not changeable there.
 - The identity statement is edited on My vision only. Today links there.
-- Progress is a placeholder in the menu (v2). No goal status filter in the first version (R11).
+- Progress is built from the Progress board (R27, R35 to R43). No goal status filter in the first version (R11).
 
-## Not designed yet
+## Not built yet
 
-- Edit and remove for habits as actions on their screens (R15). Goals are done: they are added by name under their area on the vision screen, and each opens on its own screen (`EditGoal`).
-- Add, rename and remove areas of life on My vision (R4). Life vision already has it.
-- Edit or remove a single gratitude entry (R22).
-- Cancel for a habit (R33).
-- Add a goal reached from inside the app, and Today's empty prompt (R26).
-- Archive view and restore (R29), which is not in the first version.
+- Viewing and restoring removed items (R29) and filtering goals by status (R11) are not in the first version.

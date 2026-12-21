@@ -12,32 +12,28 @@
 <style>
 body{margin:0}
 a{text-decoration:none}
-button{font-family:inherit}
+button,input,textarea,select{font-family:inherit}
 </style>
 </helmet>
-<div style="width: 390px; height: 1100px; box-sizing: border-box; position: relative; overflow: hidden; padding: 72px 24px 112px; display: flex; flex-direction: column; gap: 24px; background: linear-gradient(180deg, #FFC3E4 0%, #FFF0F7 18%, #FFFFFF 100%); font-family: 'Quicksand', system-ui, sans-serif; color: #3A1A1A">
-<div style="position: absolute; right: 16px; top: 72px; display: flex; flex-direction: column; align-items: center; gap: 8px" aria-hidden="true">
-<span style="width: 8px; height: 8px; border-radius: 4px; background: #FF8DBD"></span>
-<span style="width: 8px; height: 8px; border-radius: 4px; background: #FF8DBD"></span>
-<span style="width: 8px; height: 8px; border-radius: 4px; background: #FF8DBD"></span>
-<span style="width: 8px; height: 24px; border-radius: 4px; background: #B20008"></span>
-</div>
-<div style="display: flex; flex-direction: column; gap: 12px; padding-right: 20px">
-<h1 style="margin: 0; font-size: 32px; font-weight: 700; line-height: 1.2; color: #3A1A1A">Small habits, big difference</h1>
-<p style="margin: 0; font-size: 16px; font-weight: 400; line-height: 1.5; color: #6B4A4A">A habit is one thing you repeat. Each one supports a goal. Adopt the ones that fit, pause them when life gets busy.</p>
-</div>
-<div style="display: flex; flex-direction: column; gap: 16px; padding-right: 20px">
-<sc-for list="{{habits}}" as="h" hint-placeholder-count="3">
-<div style="padding: 14px 16px; border-radius: 20px; background: #FFFFFF; border: 2px solid {{h.border}}; display: flex; flex-direction: column; gap: 10px">
+<div style="width: 390px; height: 1240px; box-sizing: border-box; position: relative; overflow: hidden; padding: 72px 24px 112px; display: flex; flex-direction: column; gap: 20px; background: linear-gradient(180deg, #FFC3E4 0%, #FFF0F7 18%, #FFFFFF 100%); font-family: 'Quicksand', system-ui, sans-serif; color: #3A1A1A">
 <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px">
-<div style="display: flex; flex-direction: column; gap: 2px">
-<a href="HabitDetails.dc.html" style="font-size: 18px; font-weight: 700; color: #3A1A1A">{{h.name}}</a>
-<a href="Goals.dc.html" style="display: flex; align-items: center; gap: 4px; min-height: 24px; font-size: 12px; font-weight: 600; color: #6B4A4A"><svg width="12" height="12" viewBox="0 0 24 24" fill="#B20008" aria-label="Goal" role="img"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.9L12 17.8 5.8 21.1 7 14.2 2 9.3l6.9-1z"/></svg>{{h.goal}}</a>
+<h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; color: #3A1A1A">Small actions, big difference</h1>
+<a href="CreateHabit.dc.html" aria-label="Create your own habit" style="display: flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; border-radius: 22px; border: 2px solid #FF8DBD; background: #FFFFFF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="#B20008" stroke-width="2.4" stroke-linecap="round"></path></svg></a>
 </div>
-<div style="display: flex; align-items: center; gap: 4px">
-<button type="button" onClick="{{h.toggleWhy}}" aria-expanded="{{h.whyExpanded}}" aria-label="Why it matters" style="width: 20px; height: 20px; padding: 0; border: 1px solid {{h.qBorder}}; border-radius: 10px; background: {{h.qBg}}; color: {{h.qColor}}; font-size: 11px; font-weight: 600; line-height: 1; cursor: pointer">?</button>
-<span style="padding: 2px 10px; border-radius: 12px; background: {{h.prioBg}}; border: 1px solid {{h.prioBorder}}; font-size: 12px; font-weight: 700; color: {{h.prioColor}}; white-space: nowrap">{{h.prio}}</span>
-</div>
+<p style="margin: 0; font-size: 16px; font-weight: 400; line-height: 1.5; color: #6B4A4A">A habit is one thing you repeat. Link it to a goal if that helps. Adopt the ones that fit, pause them when life gets busy.</p>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{habits}}" as="h" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 4px 16px; border-radius: 20px; background: #FFFFFF; border: 2px solid {{h.border}}">
+<button type="button" onClick="{{h.toggle}}" aria-expanded="{{h.expanded}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; color: #3A1A1A">
+<span style="font-size: 16px; font-weight: 700">{{h.name}}</span>
+<span style="display: flex; align-items: center; gap: 8px; flex: none; font-size: 13px; font-weight: 600; color: #6B4A4A">{{h.target}}<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="{{h.chevron}}" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+</button>
+<sc-if value="{{h.open}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 12px; padding-bottom: 12px">
+<div style="display: flex; align-items: center; gap: 8px">
+<label for="{{h.titleId}}" style="position: absolute; width: 1px; height: 1px; overflow: hidden">Habit name</label>
+<input id="{{h.titleId}}" type="text" value="{{h.name}}" style="flex: 1; min-width: 0; box-sizing: border-box; height: 44px; padding: 0 14px; border-radius: 14px; border: 2px solid #FF8DBD; background: #FFFFFF; font-size: 16px; font-weight: 700; color: #3A1A1A">
+<button type="button" onClick="{{h.toggleWhy}}" aria-expanded="{{h.whyExpanded}}" aria-label="Why it matters" style="flex: none; width: 32px; height: 32px; padding: 0; border: 1px solid {{h.qBorder}}; border-radius: 16px; background: {{h.qBg}}; color: {{h.qColor}}; font-size: 14px; font-weight: 700; cursor: pointer">?</button>
 </div>
 <sc-if value="{{h.whyOpen}}" hint-placeholder-val="{{false}}">
 <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 16px; background: #FFF0F7">
@@ -47,51 +43,81 @@ button{font-family:inherit}
 <span style="font-size: 12px; font-weight: 600; line-height: 1.45; color: #6B4A4A">{{h.limit}}</span>
 </div>
 </sc-if>
-<p style="margin: 0; font-size: 13px; font-weight: 400; line-height: 1.45; color: #6B4A4A">{{h.desc}}</p>
-<div style="display: flex; align-items: center; gap: 8px">
-<div style="display: flex; padding: 2px; border-radius: 16px; background: #FFF0F7; border: 1px solid #EADFE4">
-<button type="button" onClick="{{h.pickDaily}}" aria-pressed="{{h.dailyPressed}}" style="min-height: 24px; padding: 0 10px; border: 0; border-radius: 12px; background: {{h.dailyBg}}; color: {{h.dailyColor}}; font-size: 12px; font-weight: 700; cursor: pointer">Daily</button>
-<button type="button" onClick="{{h.pickWeekly}}" aria-pressed="{{h.weeklyPressed}}" style="min-height: 24px; padding: 0 10px; border: 0; border-radius: 12px; background: {{h.weeklyBg}}; color: {{h.weeklyColor}}; font-size: 12px; font-weight: 700; cursor: pointer">Weekly</button>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="{{h.goalId}}" style="font-size: 14px; font-weight: 600; color: #3A1A1A">Goal <span style="font-weight: 400; color: #6B4A4A">(optional)</span></label>
+<div style="position: relative; display: flex; align-items: center">
+<select id="{{h.goalId}}" style="appearance: none; -webkit-appearance: none; box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 44px 0 16px; border-radius: 16px; border: 2px solid #EADFE4; background: #FFFFFF; font-size: 16px; font-weight: 500; color: #3A1A1A; cursor: pointer">
+<option>No goal</option>
+<option>Keep or improve strength</option>
+<option>Nourishing your body</option>
+<option>Live happily and in line with your identity</option>
+</select>
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="position: absolute; right: 16px; pointer-events: none"><path d="M4 6l4 4 4-4" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 </div>
-<span style="font-size: 12px; font-weight: 600; color: #6B4A4A">{{h.target}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="{{h.descId}}" style="font-size: 14px; font-weight: 600; color: #3A1A1A">Description <span style="font-weight: 400; color: #6B4A4A">(optional)</span></label>
+<textarea id="{{h.descId}}" rows="2" style="box-sizing: border-box; padding: 12px 16px; border-radius: 16px; border: 2px solid #EADFE4; background: #FFFFFF; font-size: 14px; font-weight: 500; line-height: 1.45; color: #3A1A1A; resize: none">{{h.desc}}</textarea>
 </div>
 <div style="display: flex; align-items: center; gap: 8px">
+<span style="font-size: 14px; font-weight: 600; color: #3A1A1A">Priority</span>
+<div style="display: flex; padding: 2px; border-radius: 22px; background: #FFF0F7; border: 2px solid #EADFE4">
+<sc-for list="{{h.prios}}" as="p" hint-placeholder-count="3">
+<button type="button" onClick="{{p.pick}}" aria-pressed="{{p.pressed}}" style="min-height: 40px; min-width: 48px; border: 0; border-radius: 20px; background: {{p.bg}}; color: {{p.color}}; font-size: 14px; font-weight: 700; cursor: pointer">{{p.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 16px; background: #FFF0F7">
+<label for="{{h.timesId}}" style="font-size: 14px; font-weight: 600; color: #3A1A1A">Times</label>
+<input id="{{h.timesId}}" type="text" inputmode="numeric" value="{{h.timesVal}}" onInput="{{h.onTimes}}" style="box-sizing: border-box; width: 64px; height: 44px; padding: 0 8px; border-radius: 12px; border: 2px solid #EADFE4; background: #FFFFFF; font-size: 16px; font-weight: 600; text-align: center; color: #3A1A1A">
+<span style="font-size: 14px; font-weight: 600; color: #3A1A1A">per</span>
+<div style="display: flex; padding: 2px; border-radius: 22px; background: #FFFFFF; border: 2px solid #EADFE4">
+<button type="button" onClick="{{h.pickDaily}}" aria-pressed="{{h.dailyPressed}}" style="min-height: 40px; padding: 0 14px; border: 0; border-radius: 20px; background: {{h.dailyBg}}; color: {{h.dailyColor}}; font-size: 14px; font-weight: 700; cursor: pointer">Day</button>
+<button type="button" onClick="{{h.pickWeekly}}" aria-pressed="{{h.weeklyPressed}}" style="min-height: 40px; padding: 0 14px; border: 0; border-radius: 20px; background: {{h.weeklyBg}}; color: {{h.weeklyColor}}; font-size: 14px; font-weight: 700; cursor: pointer">Week</button>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<button type="button" onClick="{{h.toggle}}" style="min-height: 44px; padding: 0 24px; border: 0; border-radius: 22px; background: #B20008; color: #FFFFFF; font-size: 14px; font-weight: 700; cursor: pointer">Save</button>
+<button type="button" onClick="{{h.toggle}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #6B4A4A; font-size: 14px; font-weight: 700; cursor: pointer">Cancel</button>
+</div>
+<div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 12px; border-top: 2px solid #EADFE4">
 <sc-if value="{{h.isNew}}" hint-placeholder-val="{{false}}">
-<button type="button" onClick="{{h.adopt}}" style="min-height: 36px; padding: 0 20px; border: 0; border-radius: 18px; background: #B20008; color: #FFFFFF; font-size: 13px; font-weight: 700; cursor: pointer">Adopt</button>
+<button type="button" onClick="{{h.adopt}}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: #B20008; color: #FFFFFF; font-size: 14px; font-weight: 700; cursor: pointer">Adopt</button>
 </sc-if>
 <sc-if value="{{h.isActive}}" hint-placeholder-val="{{true}}">
-<button type="button" onClick="{{h.pause}}" style="min-height: 36px; padding: 0 16px; border: 2px solid #FF8DBD; border-radius: 18px; background: #FFFFFF; color: #B20008; font-size: 14px; font-weight: 700; cursor: pointer">Pause</button>
-<button type="button" onClick="{{h.finish}}" style="min-height: 36px; padding: 0 16px; border: 2px solid #00891F; border-radius: 18px; background: #FFFFFF; color: #00891F; font-size: 14px; font-weight: 700; cursor: pointer">Done</button>
+<button type="button" onClick="{{h.pause}}" style="min-height: 44px; padding: 0 16px; border: 2px solid #FF8DBD; border-radius: 22px; background: #FFFFFF; color: #B20008; font-size: 14px; font-weight: 700; cursor: pointer">Pause</button>
+<button type="button" onClick="{{h.finish}}" style="min-height: 44px; padding: 0 16px; border: 2px solid #00891F; border-radius: 22px; background: #FFFFFF; color: #00701A; font-size: 14px; font-weight: 700; cursor: pointer">Done</button>
+<button type="button" onClick="{{h.stop}}" style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #6B4A4A; font-size: 14px; font-weight: 700; cursor: pointer">Stop</button>
 </sc-if>
 <sc-if value="{{h.isPaused}}" hint-placeholder-val="{{false}}">
-<button type="button" onClick="{{h.resume}}" style="min-height: 36px; padding: 0 16px; border: 0; border-radius: 18px; background: #B20008; color: #FFFFFF; font-size: 14px; font-weight: 700; cursor: pointer">Resume</button>
-<button type="button" onClick="{{h.finish}}" style="min-height: 36px; padding: 0 16px; border: 2px solid #00891F; border-radius: 18px; background: #FFFFFF; color: #00891F; font-size: 14px; font-weight: 700; cursor: pointer">Done</button>
+<button type="button" onClick="{{h.resume}}" style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: #B20008; color: #FFFFFF; font-size: 14px; font-weight: 700; cursor: pointer">Resume</button>
+<button type="button" onClick="{{h.finish}}" style="min-height: 44px; padding: 0 16px; border: 2px solid #00891F; border-radius: 22px; background: #FFFFFF; color: #00701A; font-size: 14px; font-weight: 700; cursor: pointer">Done</button>
 </sc-if>
 <sc-if value="{{h.isDone}}" hint-placeholder-val="{{false}}">
-<span style="display: flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 16px; background: #E6F6E9; color: #00891F; font-size: 13px; font-weight: 700">Done</span>
-<button type="button" onClick="{{h.reopen}}" style="min-height: 36px; padding: 0 8px; border: 0; background: transparent; color: #6B4A4A; font-size: 14px; font-weight: 700; cursor: pointer">Undo</button>
+<span style="display: flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 16px; background: #E6F6E9; color: #00701A; font-size: 13px; font-weight: 700">Done</span>
+<button type="button" onClick="{{h.reopen}}" style="min-height: 44px; padding: 0 8px; border: 0; background: transparent; color: #6B4A4A; font-size: 14px; font-weight: 700; cursor: pointer">Undo</button>
 </sc-if>
 <span style="flex: 1"></span>
 <span style="font-size: 12px; font-weight: 700; color: #6B4A4A">{{h.statusText}}</span>
 </div>
 </div>
-</sc-for>
-<a href="CreateHabit.dc.html" aria-label="Create your own habit" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; border: 2px solid #FF8DBD; background: #FFFFFF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="#B20008" stroke-width="2.4" stroke-linecap="round"/></svg></a>
+</sc-if>
 </div>
-<div style="flex: 1"></div>
+</sc-for>
+</div>
 <nav aria-label="Main" style="position: absolute; left: 0; right: 0; bottom: 0; height: 88px; box-sizing: border-box; padding: 8px 16px 24px; display: flex; justify-content: space-around; background: #FFFFFF; border-top: 2px solid #EADFE4">
 <a href="Today.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 64px; min-height: 44px; font-size: 12px; font-weight: 700; color: #6B4A4A">
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#6B4A4A" stroke-width="2"></circle><path d="M8 12.5l3 3 5-6" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Today</a>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"></circle><path d="M8 12.5l3 3 5-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Today</a>
 <a href="MyVision.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 64px; min-height: 44px; font-size: 12px; font-weight: 700; color: #6B4A4A">
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.3 6.4 20.3l1.2-6.3L3 9.6l6.3-.8L12 3z" stroke="#6B4A4A" stroke-width="2" stroke-linejoin="round"></path></svg>My vision</a>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.3 6.4 20.3l1.2-6.3L3 9.6l6.3-.8L12 3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path></svg>My vision</a>
 <a href="Habits.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 64px; min-height: 44px; font-size: 12px; font-weight: 700; color: #B20008">
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.5-5.8L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.5 5.8L4 15.5M4 20v-4.5h4.5" stroke="#B20008" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Habits</a>
-<a href="Today.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 64px; min-height: 44px; font-size: 12px; font-weight: 700; color: #6B4A4A">
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20V9" stroke="#6B4A4A" stroke-width="2" stroke-linecap="round"></path></svg>Progress</a>
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.5-5.8L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.5 5.8L4 15.5M4 20v-4.5h4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Habits</a>
+<a href="Progress.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 64px; min-height: 44px; font-size: 12px; font-weight: 700; color: #6B4A4A">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20V9" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>Progress</a>
 </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1100}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1240}}'>
 class Component extends DCLogic {
 componentDidMount() {
 try {
@@ -123,28 +149,31 @@ ss.setItem(K, JSON.stringify(st));
 constructor(props) {
 super(props);
 this.state = {
+open: { strength: true, foods: false, grat: false },
 status: { strength: 'active', foods: 'active', grat: 'new' },
 freq: { strength: 'weekly', foods: 'daily', grat: 'daily' },
+times: { strength: '3', foods: '1', grat: '1' },
+prio: { strength: 0, foods: 0, grat: 1 },
 why: { strength: false, foods: false, grat: false }
 };
 }
 renderVals() {
 const defs = [
-{ key: 'strength', name: 'Strength training', goal: 'Keep or improve strength', prio: 'P0', pr: 0, weeklyTarget: 3,
+{ key: 'strength', name: 'Strength training', goal: 'Keep or improve strength',
 desc: 'Muscle-strengthening activity, such as weights, resistance bands or bodyweight work.',
 evidence: [
 { text: 'The WHO 2020 guidelines recommend muscle-strengthening activity on 2 or more days a week for adults.' },
 { text: 'A 2022 meta-analysis (Momma et al.) of 16 studies links about 30 to 60 minutes a week to a 10 to 20% lower risk of death.' }
 ],
 limit: 'Limits: these studies are observational and rely on self-reported activity. No study compares 3 sessions with 2, so 3 is our choice above the minimum.' },
-{ key: 'foods', name: 'Mostly whole foods', goal: 'Nourishing your body', prio: 'P0', pr: 0, weeklyTarget: 5,
+{ key: 'foods', name: 'Mostly whole foods', goal: 'Nourishing your body',
 desc: 'Whole, minimally processed foods, roughly 80% of the time. You judge it; PrepiBud does not measure it.',
 evidence: [
 { text: 'In a 20-adult inpatient trial (Hall et al., 2019), an ultra-processed diet led to about 500 more calories a day than a minimally processed one.' },
 { text: 'A 2024 umbrella review (Lane et al., BMJ) links ultra-processed food to many adverse outcomes, mostly with low certainty.' }
 ],
 limit: 'Limits: no study tests an 80/20 split. It is a practical rule of thumb.' },
-{ key: 'grat', name: 'Gratefulness', goal: 'Live happily and in line with your identity', prio: 'P1', pr: 1, weeklyTarget: 3,
+{ key: 'grat', name: 'Gratefulness', goal: 'Live happily and in line with your identity',
 desc: 'Note a few things you are grateful for. Three is a suggestion, not a requirement.',
 evidence: [
 { text: 'A meta-analysis of 27 studies (Cregg and Cheavens, 2021) found a small effect on depression and anxiety symptoms.' },
@@ -152,38 +181,38 @@ evidence: [
 ],
 limit: 'Limits: it is a wellbeing practice, not a treatment, and should not replace care. That study ran during an exam period.' }
 ];
-const habits = defs.map((d) => {
-const st = this.state.status[d.key];
-const on = st === 'active';
-const pc = [{ bg: '#B20008', fg: '#FFFFFF', bd: '#B20008' }, { bg: '#FFC3E4', fg: '#3A1A1A', bd: '#FFC3E4' }, { bg: '#FFFFFF', fg: '#6B4A4A', bd: '#EADFE4' }][d.pr];
-const f = this.state.freq[d.key];
-const open = this.state.why[d.key];
-const daily = f === 'daily';
 const set = (part, k, v) => this.setState({ [part]: Object.assign({}, this.state[part], { [k]: v }) });
+const habits = defs.map((d) => {
+const k = d.key;
+const st = this.state.status[k];
+const open = this.state.open[k];
+const daily = this.state.freq[k] === 'daily';
+const n = parseInt(this.state.times[k], 10) || 1;
+const why = this.state.why[k];
+const prios = [0, 1, 2].map((i) => {
+const on = this.state.prio[k] === i;
+return { label: 'P' + i, pressed: on ? 'true' : 'false', bg: on ? '#B20008' : 'transparent', color: on ? '#FFFFFF' : '#3A1A1A', pick: () => set('prio', k, i) };
+});
 return {
-name: d.name, goal: d.goal, prio: d.prio, prioBg: pc.bg, prioColor: pc.fg, prioBorder: pc.bd, desc: d.desc, evidence: d.evidence, limit: d.limit,
-border: on ? '#FF8DBD' : (st === 'done' ? '#00891F' : '#EADFE4'),
-dailyPressed: daily ? 'true' : 'false',
-weeklyPressed: daily ? 'false' : 'true',
-dailyBg: daily ? '#B20008' : 'transparent',
-dailyColor: daily ? '#FFFFFF' : '#3A1A1A',
-weeklyBg: daily ? 'transparent' : '#B20008',
-weeklyColor: daily ? '#3A1A1A' : '#FFFFFF',
-target: daily ? 'Every day' : d.weeklyTarget + ' times a week',
-pickDaily: () => set('freq', d.key, 'daily'),
-pickWeekly: () => set('freq', d.key, 'weekly'),
-qBg: open ? '#6B4A4A' : 'transparent', qColor: open ? '#FFFFFF' : '#6B4A4A', qBorder: open ? '#6B4A4A' : '#EADFE4',
-whyOpen: open,
-whyExpanded: open ? 'true' : 'false',
-whyChevron: open ? 'M4 10l4-4 4 4' : 'M4 6l4 4 4-4',
-toggleWhy: () => set('why', d.key, !open),
+name: d.name, desc: d.desc, evidence: d.evidence, limit: d.limit, prios,
+titleId: 'title-' + k, goalId: 'goal-' + k, descId: 'desc-' + k, timesId: 'times-' + k,
+open, expanded: open ? 'true' : 'false',
+chevron: open ? 'M4 10l4-4 4 4' : 'M4 6l4 4 4-4',
+border: open ? '#FF8DBD' : (st === 'done' ? '#00891F' : '#EADFE4'),
+toggle: () => set('open', k, !open),
+target: st === 'paused' ? 'Paused' : (daily ? (n === 1 ? 'Every day' : n + ' times a day') : n + ' times a week'),
+timesVal: this.state.times[k],
+onTimes: (e) => set('times', k, e.target.value.replace(/[^0-9]/g, '').slice(0, 3)),
+dailyPressed: daily ? 'true' : 'false', weeklyPressed: daily ? 'false' : 'true',
+dailyBg: daily ? '#B20008' : 'transparent', dailyColor: daily ? '#FFFFFF' : '#3A1A1A',
+weeklyBg: daily ? 'transparent' : '#B20008', weeklyColor: daily ? '#3A1A1A' : '#FFFFFF',
+pickDaily: () => set('freq', k, 'daily'), pickWeekly: () => set('freq', k, 'weekly'),
+qBg: why ? '#6B4A4A' : 'transparent', qColor: why ? '#FFFFFF' : '#6B4A4A', qBorder: why ? '#6B4A4A' : '#EADFE4',
+whyOpen: why, whyExpanded: why ? 'true' : 'false', toggleWhy: () => set('why', k, !why),
 isNew: st === 'new', isActive: st === 'active', isPaused: st === 'paused', isDone: st === 'done',
 statusText: st === 'active' ? 'Active' : (st === 'paused' ? 'Paused' : ''),
-adopt: () => set('status', d.key, 'active'),
-pause: () => set('status', d.key, 'paused'),
-resume: () => set('status', d.key, 'active'),
-finish: () => set('status', d.key, 'done'),
-reopen: () => set('status', d.key, 'active')
+adopt: () => set('status', k, 'active'), pause: () => set('status', k, 'paused'), resume: () => set('status', k, 'active'),
+finish: () => set('status', k, 'done'), stop: () => set('status', k, 'new'), reopen: () => set('status', k, 'active')
 };
 });
 return { habits };
